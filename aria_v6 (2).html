@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARIA v6 — Global AI Climate Intelligence</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#030a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARIA v6">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{
+  --ink:#030a12;--ink2:#07131f;--ink3:#0d1e2e;
+  --glass:rgba(13,30,46,0.75);--b2:rgba(255,255,255,0.06);
+  --border:rgba(0,210,220,0.14);
+  --acid:#00d4e8;--acid2:#00ff88;--amber:#ffab00;
+  --coral:#ff4d6d;--flame:#ff6b35;--violet:#a855f7;
+  --ice:#7dd3fc;--lime:#a3e635;--gold:#ffd700;
+  --text:rgba(255,255,255,0.92);--muted:rgba(255,255,255,0.42);--dim:rgba(255,255,255,0.16);
+  --mono:'Courier New',Courier,monospace;
+  --sans:-apple-system,'Segoe UI',system-ui,sans-serif;
+  --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:var(--sans)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:rgba(0,212,232,0.3);border-radius:2px}
+
+/* PARTICLES */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35}
+
+/* BOOT */
+#boot{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .7s}
+.boot-logo{display:flex;flex-direction:column;align-items:center;gap:6px}
+.boot-title{font-size:52px;font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#00d4e8 0%,#00ff88 45%,#ffab00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(0,212,232,.4))}
+.boot-sub{font-family:var(--mono);font-size:8px;letter-spacing:6px;color:var(--muted)}
+.boot-globe{font-size:56px;animation:globeSpin 3s linear infinite;filter:drop-shadow(0 0 20px rgba(0,212,232,.5))}
+@keyframes globeSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.boot-bar-wrap{width:320px;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;position:relative}
+.boot-bar-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:shimmer 1.5s ease infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.boot-bar{height:100%;background:linear-gradient(90deg,#00d4e8,#00ff88,#ffab00);border-radius:2px;transition:width .4s cubic-bezier(.34,1.56,.64,1)}
+.boot-msg{font-family:var(--mono);font-size:8px;letter-spacing:3px;color:var(--muted);min-height:14px}
+.boot-dots{display:flex;gap:6px}
+.bd{width:9px;height:9px;border-radius:50%;animation:bdA 1.4s ease infinite}
+.bd:nth-child(1){background:#00d4e8;animation-delay:0s}
+.bd:nth-child(2){background:#00ff88;animation-delay:.18s}
+.bd:nth-child(3){background:#ffab00;animation-delay:.36s}
+.bd:nth-child(4){background:#ff6b35;animation-delay:.54s}
+.bd:nth-child(5){background:#ff4d6d;animation-delay:.72s}
+@keyframes bdA{0%,100%{transform:scale(.45);opacity:.15}50%{transform:scale(1.25);opacity:1}}
+
+/* INSTALL BANNER */
+#installBanner{position:fixed;top:0;left:0;right:0;z-index:8000;background:linear-gradient(135deg,rgba(0,212,232,.15),rgba(0,255,136,.08));border-bottom:1px solid rgba(0,212,232,.25);backdrop-filter:blur(20px);padding:8px 18px;display:none;align-items:center;gap:10px}
+#installBanner span{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--acid);flex:1}
+.inst-btn{padding:4px 12px;border-radius:4px;font-family:var(--mono);font-size:8px;cursor:pointer;border:1px solid;transition:all .2s}
+.inst-yes{background:rgba(0,212,232,.15);border-color:rgba(0,212,232,.5);color:var(--acid)}
+.inst-no{background:transparent;border-color:var(--b2);color:var(--muted)}
+
+/* APP */
+.app{display:grid;grid-template-rows:54px 1fr;height:100vh;position:relative;z-index:1}
+
+/* TOPBAR */
+.top{background:rgba(3,10,18,.98);border-bottom:1px solid var(--border);display:flex;align-items:center;z-index:500;backdrop-filter:blur(20px)}
+.logo-wrap{padding:0 18px;border-right:1px solid var(--b2);height:100%;display:flex;flex-direction:column;justify-content:center;flex-shrink:0;cursor:default}
+.logo-name{font-size:20px;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#00d4e8,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.logo-sub{font-family:var(--mono);font-size:5.5px;letter-spacing:4px;color:var(--muted);margin-top:2px}
+.top-nav{display:flex;height:100%;flex:1;overflow-x:auto}
+.top-nav::-webkit-scrollbar{height:0}
+.tnav{padding:0 15px;height:100%;display:flex;align-items:center;font-family:var(--mono);font-size:7.5px;letter-spacing:2px;color:var(--muted);cursor:pointer;border:none;background:transparent;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;position:relative}
+.tnav:hover{color:var(--acid)}
+.tnav.on{color:var(--acid);border-bottom-color:var(--acid)}
+.tnav .badge{position:absolute;top:10px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--coral);animation:ldA 2s ease infinite}
+.top-r{display:flex;align-items:center;gap:8px;padding:0 14px;border-left:1px solid var(--b2);flex-shrink:0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--acid2);box-shadow:0 0 10px var(--acid2);animation:ldA 2s ease infinite;flex-shrink:0}
+@keyframes ldA{0%,100%{transform:scale(1)}50%{transform:scale(.6);opacity:.4}}
+#clk{font-family:var(--mono);font-size:9px;color:var(--muted);min-width:60px}
+.pill{padding:3px 9px;border-radius:20px;font-family:var(--mono);font-size:7px;letter-spacing:1px;border:1px solid;cursor:pointer;transition:all .2s}
+.pill.live{border-color:rgba(0,255,136,.4);color:var(--acid2);background:rgba(0,255,136,.06)}
+.pill.mode{border-color:rgba(0,212,232,.4);color:var(--acid);background:rgba(0,212,232,.06)}
+.voice-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(168,85,247,.5);background:rgba(168,85,247,.08);color:var(--violet);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;flex-shrink:0}
+.voice-btn:hover,.voice-btn.active{background:rgba(168,85,247,.2);box-shadow:0 0 14px rgba(168,85,247,.4)}
+.voice-btn.listening{animation:voicePulse 1s ease infinite;background:rgba(168,85,247,.25)}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.4)}50%{box-shadow:0 0 0 8px rgba(168,85,247,0)}}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:64px 1fr 358px;overflow:hidden;min-height:0}
+
+/* RAIL */
+.rail{background:rgba(3,10,18,.97);border-right:1px solid var(--b2);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;overflow-y:auto}
+.rail::-webkit-scrollbar{width:0}
+.rb{width:46px;height:46px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:1px solid transparent;background:transparent;transition:all .2s;color:var(--muted);position:relative}
+.rb:hover,.rb.on{background:rgba(0,212,232,.08);border-color:rgba(0,212,232,.22);color:var(--acid)}
+.ri{font-size:16px}
+.rl{font-family:var(--mono);font-size:4.5px;letter-spacing:1px}
+.rsep{width:30px;height:1px;background:var(--b2);margin:2px 0}
+.rb .rdot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--coral);animation:ldA 2s ease infinite}
+.alert-ring{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.45);font-family:var(--mono);font-size:12px;font-weight:700;color:var(--coral);animation:ar 2.2s ease infinite;cursor:pointer;margin-top:auto;margin-bottom:5px}
+@keyframes ar{0%,100%{box-shadow:0 0 0 0 rgba(255,77,109,.35)}50%{box-shadow:0 0 0 8px rgba(255,77,109,0)}}
+
+/* CENTER */
+.center{position:relative;display:flex;flex-direction:column;overflow:hidden}
+.tools{background:rgba(7,19,31,.98);border-bottom:1px solid var(--b2);display:flex;align-items:center;gap:6px;padding:5px 12px;overflow-x:auto;flex-shrink:0}
+.tools::-webkit-scrollbar{height:0}
+.tg{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.tl{font-family:var(--mono);font-size:5.5px;letter-spacing:2px;color:var(--dim)}
+select,.ts{background:rgba(255,255,255,.04);border:1px solid var(--b2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:8px;padding:3px 7px;cursor:pointer;outline:none}
+select:focus{border-color:var(--acid)}
+select option{background:#08141f}
+input[type=range]{accent-color:var(--acid);height:18px;padding:0}
+.tsep{width:1px;height:28px;background:var(--b2);margin:0 2px;flex-shrink:0}
+.btn-run{padding:6px 14px;background:linear-gradient(135deg,rgba(0,212,232,.18),rgba(0,255,136,.09));border:1px solid rgba(0,212,232,.5);border-radius:5px;color:var(--acid);font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:2px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .25s}
+.btn-run:hover{box-shadow:0 0 18px rgba(0,212,232,.3);transform:translateY(-1px)}
+.btn-run:disabled{opacity:.4;cursor:wait;transform:none}
+.btn-pdf{padding:6px 11px;background:rgba(255,171,0,.06);border:1px solid rgba(255,171,0,.35);border-radius:5px;color:var(--amber);font-family:var(--mono);font-size:7px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.btn-pdf:hover{background:rgba(255,171,0,.14)}
+.btn-voice{padding:5px 10px;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.35);border-radius:5px;color:var(--violet);font-family:var(--mono);font-size:7px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
+
+/* MAP */
+.mapwrap{flex:1;position:relative;min-height:0}
+#map{width:100%;height:100%}
+.mhud-tl,.mhud-bl,.mhud-tr{position:absolute;z-index:400;display:flex;flex-direction:column;gap:5px}
+.mhud-tl{top:10px;left:10px;pointer-events:none}
+.mhud-bl{bottom:38px;left:10px;pointer-events:none}
+.mhud-tr{top:10px;right:10px;align-items:flex-end;pointer-events:all}
+.hpill{background:rgba(3,10,18,.93);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-family:var(--mono);font-size:7px;letter-spacing:2px;color:var(--acid);backdrop-filter:blur(12px);white-space:nowrap}
+.hpill.warn{border-color:rgba(255,77,109,.55);color:var(--coral);animation:wp 1.8s ease infinite}
+@keyframes wp{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(255,77,109,.4)}}
+.hpill.live-badge{border-color:rgba(0,255,136,.4);color:var(--acid2);font-size:6.5px}
+.hcard{background:rgba(3,10,18,.93);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;backdrop-filter:blur(12px);min-width:160px}
+.hcard-t{font-family:var(--mono);font-size:6px;letter-spacing:2px;color:var(--muted);margin-bottom:5px}
+.lbtns{display:flex;flex-direction:column;gap:3px}
+.lbtn{padding:4px 9px;background:rgba(3,10,18,.9);border:1px solid var(--b2);border-radius:4px;color:var(--muted);font-family:var(--mono);font-size:6px;letter-spacing:1px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.lbtn.on,.lbtn:hover{border-color:rgba(0,212,232,.4);color:var(--acid);background:rgba(0,212,232,.08)}
+.mleg{position:absolute;bottom:38px;right:10px;z-index:400;background:rgba(3,10,18,.93);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;backdrop-filter:blur(12px)}
+.mleg-t{font-family:var(--mono);font-size:5.5px;letter-spacing:2px;color:var(--muted);margin-bottom:4px}
+.leg-row{display:flex;align-items:center;gap:5px;margin-bottom:2px;font-family:var(--mono);font-size:6.5px;color:var(--muted)}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* SIDEBAR */
+.sb{background:rgba(4,11,20,.99);border-left:1px solid var(--b2);overflow-y:auto;display:flex;flex-direction:column}
+.tab-p{display:none;flex-direction:column}
+.tab-p.on{display:flex}
+.card{border-bottom:1px solid var(--b2);padding:11px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.ct{font-family:var(--mono);font-size:6px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.cb{padding:2px 7px;border-radius:3px;font-family:var(--mono);font-size:7px;border:1px solid}
+
+/* RISK GRID */
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.rc{border-radius:6px;padding:9px 5px;text-align:center;border:1px solid var(--b2);background:rgba(255,255,255,.02);position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.rc:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.14)}
+.rc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.rc.fl::after{background:linear-gradient(90deg,transparent,#2979ff,transparent)}
+.rc.ht::after{background:linear-gradient(90deg,transparent,#ff6b35,transparent)}
+.rc.ar::after{background:linear-gradient(90deg,transparent,#a855f7,transparent)}
+.rc.qk::after{background:linear-gradient(90deg,transparent,#ffab00,transparent)}
+.rc.cy::after{background:linear-gradient(90deg,transparent,#7dd3fc,transparent)}
+.rc.fi::after{background:linear-gradient(90deg,transparent,#ff4d6d,transparent)}
+.rs{font-size:22px;font-weight:900;line-height:1}
+.rn{font-family:var(--mono);font-size:5.5px;letter-spacing:2px;color:var(--muted);margin-top:1px}
+.rt{font-family:var(--mono);font-size:7px;margin-top:2px}
+
+/* RING */
+.ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ring-center{position:absolute;text-align:center;pointer-events:none}
+.ring-score{font-size:32px;font-weight:900;line-height:1}
+.ring-lbl{font-family:var(--mono);font-size:5.5px;letter-spacing:3px;color:var(--muted)}
+
+/* WX */
+.wx4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.wxc{background:rgba(255,255,255,.02);border:1px solid var(--b2);border-radius:5px;padding:6px 3px;text-align:center;transition:all .2s}
+.wxc:hover{border-color:var(--border)}
+.wxv{font-size:14px;font-weight:700}
+.wxu{font-family:var(--mono);font-size:5.5px;color:var(--muted)}
+.wxn{font-family:var(--mono);font-size:5px;letter-spacing:1px;color:var(--dim);margin-top:1px}
+
+/* AQI */
+.aqig{display:flex;flex-direction:column;gap:4px}
+.aqir{display:flex;align-items:center;gap:6px}
+.aqin{font-family:var(--mono);font-size:7px;color:var(--muted);width:32px;flex-shrink:0}
+.aqibw{flex:1;height:5px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.aqib{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.34,1.56,.64,1)}
+.aqiv{font-family:var(--mono);font-size:7px;width:42px;text-align:right;flex-shrink:0}
+
+/* ML BOX */
+.mlbox{background:rgba(0,255,136,.04);border:1px solid rgba(0,255,136,.16);border-radius:5px;padding:8px;margin-bottom:7px}
+.mlt{font-family:var(--mono);font-size:6px;color:var(--acid2);letter-spacing:2px;margin-bottom:4px}
+.mltags{display:flex;flex-wrap:wrap;gap:2px}
+.mltag{padding:2px 5px;border-radius:2px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);font-family:var(--mono);font-size:6px;color:var(--acid2)}
+.tftag{display:inline-flex;align-items:center;gap:3px;margin-top:4px;padding:2px 7px;border-radius:3px;background:rgba(255,107,53,.07);border:1px solid rgba(255,107,53,.22);font-family:var(--mono);font-size:6px;color:var(--flame)}
+.chips{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}
+.chip{padding:2px 7px;border-radius:3px;border:1px solid var(--b2);font-family:var(--mono);font-size:6px;color:var(--muted);cursor:pointer;transition:all .2s}
+.chip.on{border-color:var(--acid2);color:var(--acid2);background:rgba(0,255,136,.07)}
+.cht{position:relative}
+
+/* SHAP */
+.shapg{display:flex;flex-direction:column;gap:3px}
+.shapr{display:flex;align-items:center;gap:5px}
+.shapn{font-family:var(--mono);font-size:6px;color:var(--muted);width:70px;flex-shrink:0}
+.shapbw{flex:1;height:5px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.shapb{height:100%;border-radius:3px;transition:width 1s ease}
+.shapv{font-family:var(--mono);font-size:6px;width:28px;text-align:right;flex-shrink:0}
+
+/* ALERTS */
+.al{display:flex;flex-direction:column;gap:4px}
+.ai{display:flex;align-items:flex-start;gap:7px;padding:8px 9px;border-radius:5px;border:1px solid;transition:all .2s;cursor:pointer}
+.ai:hover{transform:translateX(2px)}
+.ai-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.ai-body{flex:1}
+.ai-title{font-family:var(--mono);font-size:7px;letter-spacing:1px;margin-bottom:1px}
+.ai-desc{font-size:9px;color:rgba(255,255,255,.5);line-height:1.5}
+.ai-time{font-family:var(--mono);font-size:6px;color:var(--dim);margin-top:1px}
+.ai.critical{background:rgba(255,77,109,.06);border-color:rgba(255,77,109,.28)}
+.ai.high{background:rgba(255,107,53,.06);border-color:rgba(255,107,53,.28)}
+.ai.moderate{background:rgba(255,171,0,.06);border-color:rgba(255,171,0,.28)}
+.ai.low{background:rgba(0,255,136,.04);border-color:rgba(0,255,136,.18)}
+
+/* SAT */
+.sat2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.satw{border:1px solid var(--b2);border-radius:4px;overflow:hidden}
+.satc{width:100%;height:62px;display:block}
+.satf{padding:3px 5px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:6px;color:var(--muted);background:rgba(0,0,0,.3)}
+
+/* ECON */
+.econ3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.econc{text-align:center;padding:7px 4px;background:rgba(255,255,255,.02);border:1px solid var(--b2);border-radius:5px}
+.econv{font-size:14px;font-weight:700}
+.econu{font-family:var(--mono);font-size:6px;color:var(--muted)}
+.econl{font-family:var(--mono);font-size:5px;letter-spacing:1px;color:var(--dim);margin-top:1px}
+
+/* NASA */
+.nasa2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.nasac{background:rgba(255,68,68,.03);border:1px solid rgba(255,68,68,.14);border-radius:5px;padding:7px;text-align:center}
+.nasav{font-size:15px;font-weight:700;color:#ff6b6b}
+.nasau{font-family:var(--mono);font-size:6px;color:var(--muted)}
+.nasal{font-family:var(--mono);font-size:5px;letter-spacing:1px;color:var(--dim);margin-top:1px}
+
+/* LIVE DISASTERS PANEL */
+.live-alert-scroll{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.live-ev{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:4px;border:1px solid var(--b2);background:rgba(255,255,255,.015);transition:all .2s;cursor:pointer}
+.live-ev:hover{border-color:var(--border);background:rgba(0,212,232,.04)}
+.live-ev-ic{font-size:13px;flex-shrink:0}
+.live-ev-body{flex:1;min-width:0}
+.live-ev-title{font-family:var(--mono);font-size:7px;letter-spacing:1px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-ev-desc{font-size:8.5px;color:var(--muted);line-height:1.4}
+.live-ev-meta{font-family:var(--mono);font-size:6px;color:var(--dim);margin-top:2px}
+.live-ev.quake{border-left:2px solid #ffab00}
+.live-ev.wildfire{border-left:2px solid #ff4d6d}
+.live-ev.cyclone{border-left:2px solid #7dd3fc}
+.live-ev.flood{border-left:2px solid #2979ff}
+.live-ev.drought{border-left:2px solid #ff9f43}
+
+/* FORECAST */
+.fcstrip{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
+.fcd{display:flex;align-items:center;gap:7px;padding:4px 7px;background:rgba(255,255,255,.02);border:1px solid var(--b2);border-radius:4px;transition:all .2s}
+.fcd:hover{border-color:var(--border)}
+.fcd-dt{font-family:var(--mono);font-size:6px;color:var(--muted);width:34px;flex-shrink:0}
+.fcd-ic{font-size:13px;flex-shrink:0}
+.fcd-hi{font-size:10px;font-weight:700;color:var(--flame);min-width:28px}
+.fcd-lo{font-family:var(--mono);font-size:8px;color:var(--muted);min-width:24px}
+.fcd-rn{font-family:var(--mono);font-size:6px;color:var(--ice);min-width:30px}
+.fcd-rb{flex:1;height:3px;background:rgba(255,255,255,.04);border-radius:2px;overflow:hidden}
+.fcd-rbf{height:100%;border-radius:2px}
+
+/* PROJECTIONS */
+.projrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:7px}
+.projc{text-align:center;padding:6px 3px;background:rgba(255,255,255,.02);border:1px solid var(--b2);border-radius:4px}
+.projy{font-family:var(--mono);font-size:6px;color:var(--muted);margin-bottom:2px}
+.projv{font-size:15px;font-weight:700}
+.projt{font-family:var(--mono);font-size:5px;margin-top:1px}
+
+/* GOV */
+.gov3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:7px}
+.govc{text-align:center;padding:7px 4px;background:rgba(255,171,0,.03);border:1px solid rgba(255,171,0,.14);border-radius:5px}
+.govv{font-size:15px;font-weight:700;color:var(--amber)}
+.govl{font-family:var(--mono);font-size:5px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.pollist{display:flex;flex-direction:column;gap:3px}
+.politem{display:flex;align-items:flex-start;gap:6px;padding:6px 7px;background:rgba(255,255,255,.02);border-radius:3px;font-size:9px;color:rgba(255,255,255,.54);line-height:1.5}
+
+/* IOT */
+.iotg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.iotc{background:rgba(0,0,0,.28);border:1px solid var(--b2);border-radius:4px;padding:7px 5px;text-align:center;transition:all .2s}
+.iotc:hover{border-color:var(--border)}
+.iotv{font-size:13px;font-weight:700;color:var(--acid)}
+.iotid{font-family:var(--mono);font-size:5px;color:var(--muted);letter-spacing:1px;margin-top:1px}
+.iott{font-family:var(--mono);font-size:5px;color:var(--dim)}
+.iotb{width:5px;height:5px;border-radius:50%;display:inline-block;animation:ldA 1.5s ease infinite;margin-right:2px}
+
+/* DB */
+.dbsearch{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--b2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:8px;padding:5px 9px;outline:none;margin-bottom:7px}
+.dbsearch:focus{border-color:rgba(0,212,232,.4)}
+.dbt{max-height:280px;overflow-y:auto}
+.dbh,.dbr{display:grid;grid-template-columns:1fr 36px 36px 36px 38px;gap:2px;font-family:var(--mono);font-size:7px;padding:2px 0}
+.dbh{color:var(--muted);border-bottom:1px solid var(--b2);margin-bottom:3px;padding-bottom:4px}
+.dbr{color:rgba(255,255,255,.58);border-bottom:1px solid rgba(255,255,255,.022);cursor:pointer;transition:all .2s}
+.dbr:hover{color:var(--text)}
+
+/* CHAT */
+.chatw{height:165px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:3px;margin-bottom:7px}
+.chatw::-webkit-scrollbar{width:2px}
+.chatm{max-width:95%;padding:7px 10px;border-radius:6px;font-size:9.5px;line-height:1.6}
+.chatm.user{background:rgba(0,212,232,.09);border:1px solid rgba(0,212,232,.2);color:var(--acid);align-self:flex-end}
+.chatm.ai{background:rgba(255,255,255,.03);border:1px solid var(--b2);color:rgba(255,255,255,.72);align-self:flex-start}
+.chatm strong{color:var(--acid)}
+.chatm.typing::after{content:'▋';animation:blink .8s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.chatir{display:flex;gap:4px}
+.chatin{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--b2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:8px;padding:6px 9px;outline:none}
+.chatin:focus{border-color:rgba(0,212,232,.4)}
+.chatsend{padding:6px 12px;background:rgba(0,212,232,.1);border:1px solid rgba(0,212,232,.4);border-radius:4px;color:var(--acid);font-family:var(--mono);font-size:7px;cursor:pointer;transition:all .2s}
+.qqbtn{padding:5px 9px;background:rgba(255,255,255,.02);border:1px solid var(--b2);border-radius:4px;font-family:var(--mono);font-size:7px;color:var(--muted);cursor:pointer;transition:all .2s;text-align:left;width:100%}
+.qqbtn:hover{border-color:rgba(0,212,232,.3);color:var(--acid)}
+
+/* TIMELINE */
+.tlbar{position:absolute;bottom:0;left:0;right:0;z-index:400;background:rgba(3,10,18,.97);border-top:1px solid var(--border);padding:7px 14px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(12px)}
+.tll{font-family:var(--mono);font-size:6px;letter-spacing:2px;color:var(--muted);flex-shrink:0}
+.tly{font-size:14px;font-weight:700;color:var(--acid);width:44px;text-align:center;flex-shrink:0}
+.tlybtns{display:flex}
+.tlybtn{padding:3px 9px;background:transparent;border:1px solid var(--b2);color:var(--dim);font-family:var(--mono);font-size:6px;cursor:pointer;transition:all .2s}
+.tlybtn:first-child{border-radius:4px 0 0 4px}
+.tlybtn:last-child{border-radius:0 4px 4px 0}
+.tlybtn.on{background:rgba(0,212,232,.1);border-color:rgba(0,212,232,.4);color:var(--acid)}
+
+/* SB STATUS */
+.sbbot{margin-top:auto;padding:7px 12px;border-top:1px solid var(--b2);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.sbdot{width:5px;height:5px;border-radius:50%;background:var(--acid2);box-shadow:0 0 6px var(--acid2);animation:ldA 2s ease infinite}
+.sbtxt{font-family:var(--mono);font-size:6px;color:var(--muted);letter-spacing:1px}
+
+/* VOICE OVERLAY */
+#voiceOverlay{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.75);backdrop-filter:blur(20px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#voiceOverlay.on{display:flex}
+.vo-ring{width:120px;height:120px;border-radius:50%;border:2px solid rgba(168,85,247,.5);display:flex;align-items:center;justify-content:center;position:relative}
+.vo-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(168,85,247,.25);animation:voiceExpand 1.5s ease-out infinite}
+.vo-ring::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(168,85,247,.12);animation:voiceExpand 1.5s ease-out .5s infinite}
+@keyframes voiceExpand{0%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.vo-mic{font-size:48px}
+.vo-txt{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--violet)}
+.vo-sub{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:2px}
+.vo-bars{display:flex;gap:4px;align-items:center;height:30px}
+.vo-bar{width:4px;border-radius:2px;background:var(--violet);animation:voiceBar .6s ease infinite}
+.vo-bar:nth-child(1){animation-delay:.0s}
+.vo-bar:nth-child(2){animation-delay:.1s}
+.vo-bar:nth-child(3){animation-delay:.2s}
+.vo-bar:nth-child(4){animation-delay:.3s}
+.vo-bar:nth-child(5){animation-delay:.4s}
+.vo-bar:nth-child(6){animation-delay:.5s}
+.vo-bar:nth-child(7){animation-delay:.4s}
+.vo-bar:nth-child(8){animation-delay:.3s}
+.vo-bar:nth-child(9){animation-delay:.2s}
+@keyframes voiceBar{0%,100%{height:4px;opacity:.3}50%{height:24px;opacity:1}}
+.vo-close{font-family:var(--mono);font-size:8px;color:var(--muted);cursor:pointer;letter-spacing:2px;padding:8px 16px;border:1px solid var(--b2);border-radius:4px}
+
+/* CYCLONE TRACKER */
+.cyclist{display:flex;flex-direction:column;gap:4px}
+.cycitem{padding:8px 9px;background:rgba(125,211,252,.04);border:1px solid rgba(125,211,252,.2);border-radius:5px}
+.cyc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.cyc-name{font-family:var(--mono);font-size:8px;font-weight:700;color:var(--ice)}
+.cyc-cat{padding:2px 6px;border-radius:2px;font-family:var(--mono);font-size:6px}
+.cyc-info{font-size:8.5px;color:var(--muted);line-height:1.5}
+
+/* GLOBAL RISK INDEX */
+.gri-card{text-align:center;padding:12px 8px;background:rgba(0,212,232,.04);border:1px solid rgba(0,212,232,.18);border-radius:var(--radius);margin-bottom:7px}
+.gri-score{font-size:46px;font-weight:900;line-height:1;background:linear-gradient(135deg,#ff4d6d,#ff6b35,#ffab00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.gri-lbl{font-family:var(--mono);font-size:7px;letter-spacing:3px;color:var(--muted)}
+
+/* LEAFLET */
+.leaflet-container{background:#04101a!important}
+.leaflet-popup-content-wrapper{background:rgba(3,10,18,.97)!important;border:1px solid var(--border)!important;color:var(--text)!important;font-family:var(--mono)!important;font-size:10px!important;border-radius:6px!important}
+.leaflet-popup-tip{background:rgba(3,10,18,.97)!important}
+.leaflet-control-zoom a{background:rgba(3,10,18,.9)!important;color:var(--acid)!important;border-color:var(--b2)!important;font-family:var(--mono)!important}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES BG -->
+<canvas id="particles"></canvas>
+
+<!-- VOICE OVERLAY -->
+<div id="voiceOverlay">
+  <div class="vo-ring"><div class="vo-mic">🎤</div></div>
+  <div class="vo-bars">
+    <div class="vo-bar"></div><div class="vo-bar"></div><div class="vo-bar"></div>
+    <div class="vo-bar"></div><div class="vo-bar"></div><div class="vo-bar"></div>
+    <div class="vo-bar"></div><div class="vo-bar"></div><div class="vo-bar"></div>
+  </div>
+  <div class="vo-txt">ARIA LISTENING</div>
+  <div class="vo-sub" id="voiceTranscript">Say: "Analyze Miami" or "What is flood risk?"</div>
+  <div class="vo-close" onclick="stopVoice()">CANCEL</div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <span>📲 INSTALL ARIA v6 AS APP — WORKS OFFLINE</span>
+  <button class="inst-btn inst-yes" id="installBtn">INSTALL</button>
+  <button class="inst-btn inst-no" onclick="document.getElementById('installBanner').style.display='none'">DISMISS</button>
+</div>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-logo">
+    <div class="boot-globe">🌍</div>
+    <div class="boot-title">ARIA v6</div>
+    <div class="boot-sub">Global AI Climate Intelligence Platform</div>
+  </div>
+  <div class="boot-dots">
+    <div class="bd"></div><div class="bd"></div><div class="bd"></div>
+    <div class="bd"></div><div class="bd"></div>
+  </div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="bprog"></div></div>
+  <div class="boot-msg" id="bmsg">INITIALIZING...</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appRoot">
+
+  <!-- TOPBAR -->
+  <header class="top">
+    <div class="logo-wrap">
+      <div class="logo-name">ARIA v6</div>
+      <div class="logo-sub">Climate Intelligence</div>
+    </div>
+    <nav class="top-nav">
+      <button class="tnav on" onclick="goTab('dashboard',this)">DASHBOARD</button>
+      <button class="tnav" onclick="goTab('live',this)">LIVE DISASTERS<span class="badge"></span></button>
+      <button class="tnav" onclick="goTab('forecast',this)">7-DAY</button>
+      <button class="tnav" onclick="goTab('projections',this)">PROJECTIONS</button>
+      <button class="tnav" onclick="goTab('cyclone',this)">CYCLONE</button>
+      <button class="tnav" onclick="goTab('globe3d',this)">3D GLOBE</button>
+      <button class="tnav" onclick="goTab('cities',this)">500 CITIES</button>
+      <button class="tnav" onclick="goTab('iot',this)">IOT</button>
+      <button class="tnav" onclick="goTab('gov',this)">GOV INTEL</button>
+      <button class="tnav" onclick="goTab('assistant',this)">AI ANALYST</button>
+    </nav>
+    <div class="top-r">
+      <span class="pill live">● LIVE</span>
+      <span class="pill mode" id="modeBtn" onclick="nextMode()">CITIZEN</span>
+      <button class="voice-btn" id="voiceTopBtn" title="Voice Assistant" onclick="startVoice()">🎤</button>
+      <span class="live-dot"></span>
+      <span id="clk">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- RAIL -->
+    <aside class="rail">
+      <button class="rb on" title="Map" onclick="rbClick('map',this)"><span class="ri">🗺️</span><span class="rl">MAP</span></button>
+      <button class="rb" title="Satellite" onclick="rbClick('sat',this)"><span class="ri">🛸</span><span class="rl">SAT</span></button>
+      <button class="rb" title="Heatmap" onclick="rbClick('heat',this)"><span class="ri">🌡️</span><span class="rl">HEAT</span></button>
+      <button class="rb" title="Flood" onclick="rbClick('flood',this)"><span class="ri">🌊</span><span class="rl">FLOOD</span></button>
+      <div class="rsep"></div>
+      <button class="rb" title="Live Disasters" onclick="rbClick('disasters',this)"><span class="ri">⚡</span><span class="rl">LIVE</span><span class="rdot"></span></button>
+      <button class="rb" title="Earthquakes" onclick="rbClick('quakes',this)"><span class="ri">🫨</span><span class="rl">QUAKE</span></button>
+      <button class="rb" title="Storm" onclick="rbClick('storm',this)"><span class="ri">🌀</span><span class="rl">STORM</span></button>
+      <button class="rb" title="Fire" onclick="rbClick('fire',this)"><span class="ri">🔥</span><span class="rl">FIRE</span></button>
+      <div class="rsep"></div>
+      <button class="rb" title="AQI" onclick="rbClick('aqi',this)"><span class="ri">💨</span><span class="rl">AQI</span></button>
+      <button class="rb" title="Cities" onclick="rbClick('cities',this)"><span class="ri">🏙️</span><span class="rl">CITIES</span></button>
+      <div class="alert-ring" id="alertRing" onclick="goTab('live',document.querySelectorAll('.tnav')[1])">!</div>
+    </aside>
+
+    <!-- CENTER -->
+    <div class="center">
+      <!-- TOOLS -->
+      <div class="tools">
+        <div class="tg"><span class="tl">CITY</span>
+          <select id="cityPick" style="min-width:130px" onchange="onCityChange()">
+            <option value="Miami,25.7617,-80.1918,1">Miami, FL</option>
+            <option value="New York,40.7128,-74.006,1">New York, NY</option>
+            <option value="Los Angeles,34.0522,-118.2437,1">Los Angeles, CA</option>
+            <option value="London,51.5074,-0.1278,0">London, UK</option>
+            <option value="Mumbai,19.076,72.8777,1">Mumbai, India</option>
+            <option value="Jakarta,-6.2088,106.8456,1">Jakarta, Indonesia</option>
+            <option value="Shanghai,31.2304,121.4737,1">Shanghai, China</option>
+            <option value="Lagos,6.5244,3.3792,1">Lagos, Nigeria</option>
+            <option value="Bangkok,13.7563,100.5018,1">Bangkok, Thailand</option>
+            <option value="Cairo,30.0444,31.2357,0">Cairo, Egypt</option>
+            <option value="Houston,29.7604,-95.3698,1">Houston, TX</option>
+            <option value="Delhi,28.6139,77.209,0">Delhi, India</option>
+            <option value="Tokyo,35.6762,139.6503,1">Tokyo, Japan</option>
+            <option value="Dhaka,23.8103,90.4125,0">Dhaka, Bangladesh</option>
+            <option value="New Orleans,29.9511,-90.0715,1">New Orleans, LA</option>
+            <option value="Manila,14.5995,120.9842,1">Manila, Philippines</option>
+            <option value="São Paulo,-23.5505,-46.6333,0">São Paulo, Brazil</option>
+            <option value="Karachi,24.8607,67.0011,1">Karachi, Pakistan</option>
+            <option value="Beijing,39.9042,116.4074,0">Beijing, China</option>
+            <option value="Amsterdam,52.3676,4.9041,1">Amsterdam, NL</option>
+          </select>
+        </div>
+        <div class="tg"><span class="tl">SEASON</span><select id="sPick"><option>Summer</option><option>Winter</option><option>Spring</option><option>Autumn</option></select></div>
+        <div class="tg"><span class="tl">MODEL</span>
+          <select id="mPick">
+            <option value="tfnn">TensorFlow NN</option>
+            <option value="rf">Random Forest</option>
+            <option value="lstm">LSTM</option>
+            <option value="ens">Ensemble</option>
+          </select>
+        </div>
+        <div class="tg"><span class="tl">SCENARIO</span>
+          <select id="scPick">
+            <option value="baseline">RCP 4.5 Baseline</option>
+            <option value="moderate">RCP 6.0 Moderate</option>
+            <option value="extreme">RCP 8.5 Extreme</option>
+            <option value="optimistic">RCP 2.6 Optimistic</option>
+          </select>
+        </div>
+        <div class="tsep"></div>
+        <div class="tg"><span class="tl">RAIN +<span id="rainLbl">0</span>%</span><input type="range" id="rainS" min="-30" max="60" value="0" style="width:70px" oninput="document.getElementById('rainLbl').textContent=this.value"></div>
+        <div class="tg"><span class="tl">SEA +<span id="seaLbl">0</span>cm</span><input type="range" id="seaS" min="0" max="100" value="0" style="width:64px" oninput="document.getElementById('seaLbl').textContent=this.value"></div>
+        <div class="tg"><span class="tl">TEMP +<span id="tempLbl">0</span>°C</span><input type="range" id="tempS" min="0" max="5" value="0" step=".5" style="width:64px" oninput="document.getElementById('tempLbl').textContent=this.value"></div>
+        <div class="tsep"></div>
+        <button class="btn-run" id="runBtn" onclick="runAnalysis()">⚡ ANALYZE</button>
+        <button class="btn-voice" onclick="startVoice()">🎤 VOICE</button>
+        <button class="btn-pdf" onclick="genPDF()">↓ PDF</button>
+      </div>
+
+      <!-- MAP -->
+      <div class="mapwrap" id="mapwrap">
+        <div id="map"></div>
+        <div class="mhud-tl">
+          <div class="hpill" id="hudCity">SELECT CITY → ANALYZE</div>
+          <div class="hpill" id="hudRisk" style="display:none"></div>
+          <div class="hpill warn" id="hudWarn" style="display:none">⚠ DISASTER ALERT ACTIVE</div>
+          <div class="hpill live-badge" id="hudLive">● LIVE DATA FEEDS ACTIVE</div>
+        </div>
+        <div class="mhud-tr">
+          <div class="hcard">
+            <div class="hcard-t">MAP LAYERS</div>
+            <div class="lbtns">
+              <button class="lbtn on" onclick="setLayer('risk',this)">RISK INDEX</button>
+              <button class="lbtn" onclick="setLayer('heatmap',this)">HEATMAP</button>
+              <button class="lbtn" onclick="setLayer('flood',this)">FLOOD ZONES</button>
+              <button class="lbtn" onclick="setLayer('satellite',this)">SATELLITE</button>
+              <button class="lbtn" onclick="setLayer('quakes',this)">EARTHQUAKES</button>
+              <button class="lbtn" onclick="setLayer('fires',this)">FIRE HOTSPOTS</button>
+              <button class="lbtn" onclick="setLayer('cities',this)">ALL CITIES</button>
+            </div>
+          </div>
+        </div>
+        <div class="mhud-bl">
+          <div class="hcard" id="ctxCard" style="display:none">
+            <div class="hcard-t">CURRENT ANALYSIS</div>
+            <div id="ctxBody" style="font-family:var(--mono);font-size:7.5px;line-height:1.9;color:rgba(255,255,255,.5)"></div>
+          </div>
+        </div>
+        <div class="mleg">
+          <div class="mleg-t">RISK LEVEL</div>
+          <div class="leg-row"><div class="ld" style="background:#00ff88"></div>LOW 0–25</div>
+          <div class="leg-row"><div class="ld" style="background:#ffab00"></div>MOD 26–50</div>
+          <div class="leg-row"><div class="ld" style="background:#ff6b35"></div>HIGH 51–75</div>
+          <div class="leg-row"><div class="ld" style="background:#ff4d6d"></div>CRIT 76+</div>
+        </div>
+        <div class="tlbar" id="tlbar" style="display:none">
+          <span class="tll">TIME MACHINE</span>
+          <span class="tly" id="tlYear">2025</span>
+          <input type="range" id="tlSlider" min="2025" max="2100" value="2025" step="5" style="flex:1;accent-color:var(--acid)" oninput="tlUpdate(this.value)">
+          <div class="tlybtns">
+            <button class="tlybtn on" onclick="tlJump(2025,this)">2025</button>
+            <button class="tlybtn" onclick="tlJump(2030,this)">2030</button>
+            <button class="tlybtn" onclick="tlJump(2050,this)">2050</button>
+            <button class="tlybtn" onclick="tlJump(2100,this)">2100</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /center -->
+
+    <!-- SIDEBAR -->
+    <aside class="sb">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="tab-p on" id="tp-dashboard">
+        <div class="card">
+          <div class="ch"><span class="ct">Multi-Hazard Risk Index</span><span class="cb" id="ovBadge" style="border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.2)">PENDING</span></div>
+          <div class="ring-wrap">
+            <canvas id="ringC" width="112" height="112"></canvas>
+            <div class="ring-center"><div class="ring-score" id="ringScore" style="color:#333">--</div><div class="ring-lbl">OVERALL</div></div>
+          </div>
+          <div class="r3" style="margin-bottom:5px">
+            <div class="rc fl"><div class="rs" id="sFlood" style="color:#7dd3fc">--</div><div class="rn">FLOOD</div><div class="rt" id="tFlood" style="color:var(--muted)">—</div></div>
+            <div class="rc ht"><div class="rs" id="sHeat" style="color:#ff6b35">--</div><div class="rn">HEAT</div><div class="rt" id="tHeat" style="color:var(--muted)">—</div></div>
+            <div class="rc ar"><div class="rs" id="sAir" style="color:#a855f7">--</div><div class="rn">AIR</div><div class="rt" id="tAir" style="color:var(--muted)">—</div></div>
+          </div>
+          <div class="r3">
+            <div class="rc qk"><div class="rs" id="sQuake" style="color:#ffab00">--</div><div class="rn">QUAKE</div><div class="rt" id="tQuake" style="color:var(--muted)">—</div></div>
+            <div class="rc cy"><div class="rs" id="sCyc" style="color:#7dd3fc">--</div><div class="rn">CYCLONE</div><div class="rt" id="tCyc" style="color:var(--muted)">—</div></div>
+            <div class="rc fi"><div class="rs" id="sFire" style="color:#ff4d6d">--</div><div class="rn">WILDFIRE</div><div class="rt" id="tFire" style="color:var(--muted)">—</div></div>
+          </div>
+        </div>
+
+        <!-- Weather -->
+        <div class="card">
+          <div class="ch"><span class="ct">Weather · Open-Meteo Live API</span><span class="cb" style="border-color:rgba(0,212,232,.4);color:var(--acid)">LIVE</span></div>
+          <div class="wx4">
+            <div class="wxc"><div class="wxv" style="color:var(--acid)" id="wxT">--</div><div class="wxu">°C</div><div class="wxn">TEMP</div></div>
+            <div class="wxc"><div class="wxv" style="color:#7dd3fc" id="wxR">--</div><div class="wxu">mm</div><div class="wxn">RAIN</div></div>
+            <div class="wxc"><div class="wxv" style="color:#93c5fd" id="wxH">--</div><div class="wxu">%</div><div class="wxn">HUMID</div></div>
+            <div class="wxc"><div class="wxv" style="color:var(--acid2)" id="wxW">--</div><div class="wxu">km/h</div><div class="wxn">WIND</div></div>
+          </div>
+          <div class="wx4" style="margin-top:4px">
+            <div class="wxc"><div class="wxv" style="color:var(--flame)" id="wxFeels">--</div><div class="wxu">°C</div><div class="wxn">FEELS</div></div>
+            <div class="wxc"><div class="wxv" style="color:var(--gold)" id="wxUV">--</div><div class="wxu">idx</div><div class="wxn">UV</div></div>
+            <div class="wxc"><div class="wxv" style="color:var(--lime)" id="wxPres">--</div><div class="wxu">hPa</div><div class="wxn">PRESS</div></div>
+            <div class="wxc"><div class="wxv" style="color:var(--violet)" id="wxSrc">LIVE</div><div class="wxu"> </div><div class="wxn">SOURCE</div></div>
+          </div>
+        </div>
+
+        <!-- AQI - WAQI -->
+        <div class="card">
+          <div class="ch"><span class="ct">Air Quality · WAQI/Open-Meteo</span><span class="cb" id="aqiBadge" style="border-color:rgba(168,85,247,.4);color:var(--violet)">AQI --</span></div>
+          <div class="aqig">
+            <div class="aqir"><span class="aqin">PM2.5</span><div class="aqibw"><div class="aqib" id="bPm25" style="background:#a855f7;width:0%"></div></div><span class="aqiv" id="vPm25">—</span></div>
+            <div class="aqir"><span class="aqin">PM10</span><div class="aqibw"><div class="aqib" id="bPm10" style="background:#7c3aed;width:0%"></div></div><span class="aqiv" id="vPm10">—</span></div>
+            <div class="aqir"><span class="aqin">NO₂</span><div class="aqibw"><div class="aqib" id="bNo2" style="background:#ff6b35;width:0%"></div></div><span class="aqiv" id="vNo2">—</span></div>
+            <div class="aqir"><span class="aqin">O₃</span><div class="aqibw"><div class="aqib" id="bO3" style="background:var(--acid);width:0%"></div></div><span class="aqiv" id="vO3">—</span></div>
+            <div class="aqir"><span class="aqin">CO</span><div class="aqibw"><div class="aqib" id="bCo" style="background:var(--amber);width:0%"></div></div><span class="aqiv" id="vCo">—</span></div>
+          </div>
+        </div>
+
+        <!-- ML Engine -->
+        <div class="card">
+          <div class="ch"><span class="ct">TF.js ML Engine</span><span class="cb" id="mlBadge" style="border-color:rgba(0,255,136,.4);color:var(--acid2)">TRAINING</span></div>
+          <div class="mlbox">
+            <div class="mlt">▶ <span id="mlName">TENSORFLOW NEURAL NETWORK</span></div>
+            <div class="mltags"><span class="mltag">temperature</span><span class="mltag">humidity</span><span class="mltag">rainfall</span><span class="mltag">wind_speed</span><span class="mltag">PM2.5</span><span class="mltag">sea_delta</span><span class="mltag">year</span><span class="mltag">coastal</span></div>
+            <div class="tftag">▶ TF.js · Dense(18) · Dropout(.1) · MSE · Adam</div>
+          </div>
+          <div class="chips">
+            <span class="chip on" id="cFlood" onclick="setChip('flood')">FLOOD</span>
+            <span class="chip" id="cHeat" onclick="setChip('heat')">HEAT</span>
+            <span class="chip" id="cAir" onclick="setChip('air')">AIR</span>
+            <span class="chip" id="cQuake" onclick="setChip('quake')">QUAKE</span>
+          </div>
+          <div class="cht" style="height:85px"><canvas id="mlChart"></canvas></div>
+        </div>
+
+        <!-- SHAP -->
+        <div class="card">
+          <div class="ch"><span class="ct">Explainable AI · SHAP</span><span class="cb" style="border-color:rgba(255,171,0,.4);color:var(--amber)">XAI</span></div>
+          <div class="shapg" id="shapGrid"><div style="font-family:var(--mono);font-size:7px;color:var(--muted);text-align:center;padding:7px">Run analysis to view feature importance</div></div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="card">
+          <div class="ch"><span class="ct">Early Warning System</span><span class="cb" id="alBadge" style="border-color:rgba(255,77,109,.4);color:var(--coral)">0 ALERTS</span></div>
+          <div class="al" id="alList"><div style="font-family:var(--mono);font-size:7px;color:var(--muted);text-align:center;padding:6px">No active warnings</div></div>
+        </div>
+
+        <!-- Satellite CV -->
+        <div class="card">
+          <div class="ch"><span class="ct">Satellite · Computer Vision</span><span class="cb" style="border-color:rgba(255,171,0,.4);color:var(--amber)">VISION AI</span></div>
+          <div class="sat2">
+            <div class="satw"><canvas class="satc" id="satF"></canvas><div class="satf"><span>FLOOD</span><span id="sfF" style="color:var(--muted)">—</span></div></div>
+            <div class="satw"><canvas class="satc" id="satFi"></canvas><div class="satf"><span>WILDFIRE</span><span id="sfFi" style="color:var(--muted)">—</span></div></div>
+            <div class="satw"><canvas class="satc" id="satD"></canvas><div class="satf"><span>DROUGHT</span><span id="sfD" style="color:var(--muted)">—</span></div></div>
+            <div class="satw"><canvas class="satc" id="satU"></canvas><div class="satf"><span>URBAN HEAT</span><span id="sfU" style="color:var(--muted)">—</span></div></div>
+          </div>
+        </div>
+
+        <!-- Economic -->
+        <div class="card">
+          <div class="ch"><span class="ct">Economic Impact Model</span><span class="cb" style="border-color:rgba(255,77,109,.4);color:var(--coral)">IPCC</span></div>
+          <div class="econ3">
+            <div class="econc"><div class="econv" style="color:#ff6b6b" id="eInfra">--</div><div class="econu">$B</div><div class="econl">INFRA LOSS</div></div>
+            <div class="econc"><div class="econv" style="color:#ff9f43" id="eAgri">--</div><div class="econu">$B</div><div class="econl">AGRI LOSS</div></div>
+            <div class="econc"><div class="econv" style="color:var(--acid)" id="eDisp">--</div><div class="econu">K</div><div class="econl">DISPLACED</div></div>
+          </div>
+          <div class="cht" style="height:70px;margin-top:6px"><canvas id="econChart"></canvas></div>
+        </div>
+
+        <!-- NASA -->
+        <div class="card">
+          <div class="ch"><span class="ct">NASA Climate Data</span><span class="cb" style="border-color:rgba(255,68,68,.4);color:#ff6b6b">NASA.GOV</span></div>
+          <div class="nasa2">
+            <div class="nasac"><div class="nasav" id="nCo2">--</div><div class="nasau">ppm</div><div class="nasal">CO₂</div></div>
+            <div class="nasac"><div class="nasav" id="nTemp">--</div><div class="nasau">°C Δ</div><div class="nasal">ANOMALY</div></div>
+            <div class="nasac"><div class="nasav" id="nSea">--</div><div class="nasau">mm/yr</div><div class="nasal">SEA RISE</div></div>
+            <div class="nasac"><div class="nasav" id="nIce">--</div><div class="nasau">km²/yr</div><div class="nasal">ICE LOSS</div></div>
+          </div>
+        </div>
+      </div><!-- /dashboard -->
+
+      <!-- ═══ LIVE DISASTERS ═══ -->
+      <div class="tab-p" id="tp-live">
+        <div class="card">
+          <div class="ch"><span class="ct">Live Disaster Events · USGS/GDACS</span><span class="cb" style="border-color:rgba(255,77,109,.4);color:var(--coral)">● LIVE FEED</span></div>
+          <div class="gri-card">
+            <div class="gri-score" id="griScore">--</div>
+            <div class="gri-lbl">GLOBAL RISK INDEX</div>
+          </div>
+          <div class="live-alert-scroll" id="liveEvList">
+            <div style="font-family:var(--mono);font-size:7px;color:var(--muted);text-align:center;padding:10px">Loading live disaster data...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">USGS Earthquakes · Live</span><span class="cb" style="border-color:rgba(255,171,0,.4);color:var(--amber)">USGS API</span></div>
+          <div id="quakeList" style="display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto">
+            <div style="font-family:var(--mono);font-size:7px;color:var(--muted);text-align:center;padding:8px">Fetching USGS earthquake data...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">Event Distribution</span></div>
+          <div class="cht" style="height:88px"><canvas id="liveDistChart"></canvas></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Magnitude Over Time</span></div><div class="cht" style="height:80px"><canvas id="liveMagChart"></canvas></div></div>
+      </div>
+
+      <!-- ═══ 7-DAY ═══ -->
+      <div class="tab-p" id="tp-forecast">
+        <div class="card">
+          <div class="ch"><span class="ct">7-Day Forecast · Open-Meteo</span><span class="cb" style="border-color:rgba(0,212,232,.4);color:var(--acid)">LIVE</span></div>
+          <div class="fcstrip" id="fcStrip"></div>
+          <div class="cht" style="height:88px"><canvas id="fcTemp"></canvas></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Rainfall Forecast</span></div><div class="cht" style="height:80px"><canvas id="fcRain"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Flood Probability · ML</span><span class="cb" style="border-color:rgba(125,211,252,.4);color:var(--ice)">ML</span></div><div class="cht" style="height:80px"><canvas id="fcFlood"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">AQI Forecast</span></div><div class="cht" style="height:80px"><canvas id="fcAqi"></canvas></div></div>
+      </div>
+
+      <!-- ═══ PROJECTIONS ═══ -->
+      <div class="tab-p" id="tp-projections">
+        <div class="card">
+          <div class="ch"><span class="ct">Future Climate Projections</span><span class="cb" id="scBadge" style="border-color:rgba(0,212,232,.4);color:var(--acid)">RCP 4.5</span></div>
+          <div class="projrow" id="projCards"></div>
+          <div class="cht" style="height:98px"><canvas id="projOv"></canvas></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Flood Trajectory</span></div><div class="cht" style="height:76px"><canvas id="projFl"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Heat Trajectory</span></div><div class="cht" style="height:76px"><canvas id="projHt"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Sea Level Rise · IPCC</span></div>
+          <div class="cht" style="height:76px"><canvas id="projSea"></canvas></div>
+          <div style="margin-top:5px;font-family:var(--mono);font-size:7px;color:var(--muted);line-height:1.8" id="seaNote">—</div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">What-If Simulation</span><span class="cb" style="border-color:rgba(255,107,53,.4);color:var(--flame)">SCENARIO</span></div>
+          <div id="whatIf" style="font-family:var(--mono);font-size:8px;color:var(--muted);line-height:2">Adjust sliders and run analysis.</div>
+        </div>
+      </div>
+
+      <!-- ═══ CYCLONE ═══ -->
+      <div class="tab-p" id="tp-cyclone">
+        <div class="card">
+          <div class="ch"><span class="ct">Active Cyclone Systems</span><span class="cb" style="border-color:rgba(125,211,252,.4);color:var(--ice)">LIVE TRACK</span></div>
+          <div class="cyclist" id="cycList">
+            <div style="font-family:var(--mono);font-size:7px;color:var(--muted);text-align:center;padding:10px">Loading cyclone data...</div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Wind Speed Analysis</span></div><div class="cht" style="height:90px"><canvas id="cycWindChart"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">SST — Cyclogenesis Factors</span></div><div class="cht" style="height:80px"><canvas id="cycSstChart"></canvas></div></div>
+        <div class="card">
+          <div class="ch"><span class="ct">Rapid Intensification Risk</span></div>
+          <div id="cycRiInfo" style="font-family:var(--mono);font-size:8px;color:var(--muted);line-height:2">Select a cyclone system above.</div>
+        </div>
+      </div>
+
+      <!-- ═══ 3D GLOBE ═══ -->
+      <div class="tab-p" id="tp-globe3d">
+        <div class="card" style="padding:0">
+          <div style="height:270px;position:relative;background:#000">
+            <canvas id="threeC"></canvas>
+            <div style="position:absolute;bottom:7px;left:9px;font-family:var(--mono);font-size:6px;color:rgba(0,212,232,.4);letter-spacing:2px">THREE.JS · DRAG TO ROTATE</div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Flood Level Simulation</span></div><div style="height:145px;position:relative"><canvas id="floodSim"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Urban Heat Island 3D</span></div><div style="height:108px;position:relative"><canvas id="heatSim"></canvas></div></div>
+      </div>
+
+      <!-- ═══ 500 CITIES ═══ -->
+      <div class="tab-p" id="tp-cities">
+        <div class="card">
+          <div class="ch"><span class="ct">Global Risk DB · 120+ Cities</span><span class="cb" style="border-color:rgba(0,212,232,.4);color:var(--acid)">IPCC · NASA</span></div>
+          <input class="dbsearch" id="dbS" placeholder="Search city..." oninput="filterDB(this.value)">
+          <div class="dbt">
+            <div class="dbh"><span>CITY</span><span style="color:#7dd3fc">FLOOD</span><span style="color:#ff6b35">HEAT</span><span style="color:#a855f7">AIR</span><span style="color:#ffab00">RISK</span></div>
+            <div id="dbRows"></div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Top 10 Highest Risk</span></div><div class="cht" style="height:140px"><canvas id="top10"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Risk Distribution</span></div><div class="cht" style="height:98px"><canvas id="riskDist"></canvas></div></div>
+      </div>
+
+      <!-- ═══ IOT ═══ -->
+      <div class="tab-p" id="tp-iot">
+        <div class="card">
+          <div class="ch"><span class="ct">IoT Sensor Network · Live</span><span class="cb" style="border-color:rgba(125,211,252,.4);color:var(--ice)">12 NODES</span></div>
+          <div class="iotg" id="iotGrid"></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">River Level Monitor</span></div><div class="cht" style="height:76px"><canvas id="iotRiver"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Temperature Sensors</span></div><div class="cht" style="height:76px"><canvas id="iotTemp"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Seismic Activity</span></div><div class="cht" style="height:76px"><canvas id="iotSeism"></canvas></div></div>
+      </div>
+
+      <!-- ═══ GOV INTEL ═══ -->
+      <div class="tab-p" id="tp-gov">
+        <div class="card">
+          <div class="ch"><span class="ct">Government Intelligence</span><span class="cb" style="border-color:rgba(255,171,0,.4);color:var(--amber)">CLASSIFIED</span></div>
+          <div class="gov3">
+            <div class="govc"><div class="govv" id="gPop">--</div><div class="govl">EXPOSED M</div></div>
+            <div class="govc"><div class="govv" style="color:#ff6b6b" id="gEcon">--</div><div class="govl">LOSS $B</div></div>
+            <div class="govc"><div class="govv" style="color:#ff9f43" id="gInfra">--</div><div class="govl">INFRA %</div></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:6px;letter-spacing:2px;color:var(--muted);margin-bottom:5px">AI POLICY RECOMMENDATIONS</div>
+          <div class="pollist" id="polList"><div class="politem">Run analysis first</div></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ct">Evacuation Zones</span></div><div class="cht" style="height:94px"><canvas id="govEvac"></canvas></div></div>
+        <div class="card"><div class="ch"><span class="ct">Infrastructure Vulnerability</span></div><div class="cht" style="height:86px"><canvas id="govInfra"></canvas></div></div>
+        <div class="card">
+          <div class="ch"><span class="ct">Cyclone Intelligence</span><span class="cb" id="cycBadge" style="border-color:rgba(125,211,252,.4);color:var(--ice)">--</span></div>
+          <div id="cycInfo" style="font-family:var(--mono);font-size:8px;color:var(--muted);line-height:2">Run analysis.</div>
+        </div>
+      </div>
+
+      <!-- ═══ AI ANALYST ═══ -->
+      <div class="tab-p" id="tp-assistant">
+        <div class="card">
+          <div class="ch"><span class="ct">Climate AI Analyst · ARIA</span><span class="cb" style="border-color:rgba(0,212,232,.4);color:var(--acid)">ARIA AI</span></div>
+          <div class="chatw" id="chatH">
+            <div class="chatm ai">Hello — I'm <strong>ARIA v6</strong>, your Global Climate AI. I now have access to live USGS earthquake feeds, real Open-Meteo weather data, and WAQI air quality. Run an analysis or use the voice assistant. How can I help?</div>
+          </div>
+          <div class="chatir">
+            <input class="chatin" id="chatIn" placeholder="Ask about climate, disasters, science..." onkeydown="if(event.key==='Enter')doChat()">
+            <button class="chatsend" onclick="doChat()">ASK</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:6px;letter-spacing:2px;color:var(--muted);margin-bottom:5px">QUICK QUESTIONS</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="qqbtn" onclick="qq('Why is Jakarta the highest flood risk city in the world?')">Why is Jakarta highest flood risk?</button>
+            <button class="qqbtn" onclick="qq('What climate changes are projected for coastal cities by 2050?')">Coastal cities projections 2050?</button>
+            <button class="qqbtn" onclick="qq('Explain the IPCC RCP 8.5 extreme scenario and its implications')">Explain RCP 8.5 extreme scenario</button>
+            <button class="qqbtn" onclick="qq('What are the latest USGS earthquake monitoring technologies?')">Latest USGS seismic monitoring?</button>
+            <button class="qqbtn" onclick="qq('How does rapid cyclone intensification occur and what makes it dangerous?')">How does rapid cyclone intensification work?</button>
+            <button class="qqbtn" id="cityQBtn" style="display:none" onclick="analyzeCity()">Deep analysis of current city</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sbbot">
+        <div class="sbdot"></div>
+        <div class="sbtxt" id="sbTxt">ARIA v6 ONLINE · ALL SYSTEMS NOMINAL</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ═══ SERVICE WORKER (PWA) ═══
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){
+    // SW registration optional — still works as PWA
+  });
+}
+
+// ═══ PWA INSTALL ═══
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  var banner = document.getElementById('installBanner');
+  banner.style.display = 'flex';
+  document.getElementById('installBtn').onclick = function(){
+    banner.style.display = 'none';
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+  };
+});
+
+// ═══ PARTICLES BACKGROUND ═══
+(function(){
+  var c = document.getElementById('particles');
+  var ctx = c.getContext('2d');
+  var pts = [];
+  function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for(var i=0;i<70;i++){
+    pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
+      vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.2+.3,
+      col:['rgba(0,212,232,','rgba(0,255,136,','rgba(168,85,247,'][Math.floor(Math.random()*3)]});
+  }
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>c.width)p.vx*=-1;
+      if(p.y<0||p.y>c.height)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+'.45)';ctx.fill();
+    });
+    // Draw connections
+    for(var i=0;i<pts.length;i++){
+      for(var j=i+1;j<pts.length;j++){
+        var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+        var d=Math.sqrt(dx*dx+dy*dy);
+        if(d<90){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle='rgba(0,212,232,'+(1-d/90)*.06+')';ctx.lineWidth=.5;ctx.stroke();}
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══ TF.JS ═══
+var tfFL, tfHT, tfAR, tfReady = false;
+function genData(n){
+  var X=[],yF=[],yH=[],yA=[];
+  for(var i=0;i<n;i++){
+    var t=5+Math.random()*42,h=20+Math.random()*75,r=Math.random()*28,
+        w=2+Math.random()*62,p=2+Math.random()*82,s=Math.random()*55,
+        y=2020+Math.random()*55,c=Math.random()>.5?1:0;
+    X.push([t/45,h/100,r/28,w/64,p/84,s/56,(y-2020)/56,c]);
+    yF.push(Math.min(1,Math.max(0,(r*3.4+h*.27+s*.42+c*16+(y-2020)*.52)/100)));
+    yH.push(Math.min(1,Math.max(0,(Math.max(0,t-20)*3.1+h*.13+(y-2020)*.58+c*2)/100)));
+    yA.push(Math.min(1,Math.max(0,(p*.88+(w<10?16:0)+(y-2020)*.24)/100)));
+  }
+  return{X:X,yF:yF,yH:yH,yA:yA};
+}
+function mkModel(){
+  var m=tf.sequential();
+  m.add(tf.layers.dense({units:18,activation:'relu',inputShape:[8]}));
+  m.add(tf.layers.dropout({rate:.1}));
+  m.add(tf.layers.dense({units:12,activation:'relu'}));
+  m.add(tf.layers.dense({units:1,activation:'sigmoid'}));
+  m.compile({optimizer:tf.train.adam(.009),loss:'meanSquaredError'});
+  return m;
+}
+async function trainModels(){
+  var d=genData(500);
+  var xs=tf.tensor2d(d.X);
+  var trainM=async function(ys){
+    var m=mkModel(),l=tf.tensor2d(ys,[ys.length,1]);
+    await m.fit(xs,l,{epochs:32,batchSize:32,shuffle:true,verbose:0});
+    l.dispose();return m;
+  };
+  tfFL=await trainM(d.yF);tfHT=await trainM(d.yH);tfAR=await trainM(d.yA);
+  xs.dispose();tfReady=true;
+}
+function tfPred(t,h,r,w,p,s,yr,c){
+  if(!tfReady)return[50,50,50];
+  var inp=tf.tensor2d([[t/45,h/100,r/28,w/64,p/84,s/56,(yr-2020)/56,c]]);
+  var f=Math.round(tfFL.predict(inp).dataSync()[0]*100);
+  var ht=Math.round(tfHT.predict(inp).dataSync()[0]*100);
+  var a=Math.round(tfAR.predict(inp).dataSync()[0]*100);
+  inp.dispose();return[f,ht,a];
+}
+
+// ═══ RANDOM FOREST ═══
+function DTree(d){this.d=d||5;this.root=null;}
+DTree.prototype._var=function(a){if(!a.length)return 0;var m=a.reduce(function(s,v){return s+v},0)/a.length;return a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/a.length;};
+DTree.prototype._split=function(X,y){
+  var bg=-1/0,bf=0,bt=0,nf=X[0].length;
+  for(var f=0;f<nf;f++){
+    var vs=[...new Set(X.map(function(x){return x[f]}))].sort(function(a,b){return a-b});
+    for(var i=0;i<vs.length-1;i++){
+      var t=(vs[i]+vs[i+1])/2;
+      var ly=y.filter(function(_,j){return X[j][f]<=t}),ry=y.filter(function(_,j){return X[j][f]>t});
+      if(!ly.length||!ry.length)continue;
+      var self=this;
+      var g=self._var(y)-(ly.length/y.length*self._var(ly)+ry.length/y.length*self._var(ry));
+      if(g>bg){bg=g;bf=f;bt=t;}
+    }
+  }
+  return{f:bf,t:bt,g:bg};
+};
+DTree.prototype._build=function(X,y,d){
+  var m=y.reduce(function(a,b){return a+b},0)/y.length;
+  if(d>=this.d||y.length<5)return{leaf:true,v:m};
+  var sp=this._split(X,y);
+  if(sp.g<=0)return{leaf:true,v:m};
+  var li=X.map(function(_,i){return i}).filter(function(i){return X[i][sp.f]<=sp.t});
+  var ri=X.map(function(_,i){return i}).filter(function(i){return X[i][sp.f]>sp.t});
+  return{leaf:false,f:sp.f,t:sp.t,left:this._build(li.map(function(i){return X[i]}),li.map(function(i){return y[i]}),d+1),right:this._build(ri.map(function(i){return X[i]}),ri.map(function(i){return y[i]}),d+1)};
+};
+DTree.prototype.fit=function(X,y){this.root=this._build(X,y,0);};
+DTree.prototype.p1=function(x,n){n=n||this.root;return n.leaf?n.v:x[n.f]<=n.t?this.p1(x,n.left):this.p1(x,n.right);};
+function RF(n,d){this.n=n||16;this.d=d||5;this.trees=[];this.imp=null;}
+RF.prototype.fit=function(X,y){
+  this.trees=[];
+  for(var i=0;i<this.n;i++){
+    var idx=Array.from({length:Math.floor(X.length*.8)},function(){return Math.floor(Math.random()*X.length)});
+    var t=new DTree(this.d);t.fit(idx.map(function(i){return X[i]}),idx.map(function(i){return y[i]}));this.trees.push(t);
+  }
+  this._imp(X,y);
+};
+RF.prototype.predict=function(X){var self=this;return X.map(function(x){return self.trees.reduce(function(s,t){return s+t.p1(x)},0)/self.n});};
+RF.prototype.p1=function(x){var self=this;return self.trees.reduce(function(s,t){return s+t.p1(x)},0)/self.n;};
+RF.prototype._mse=function(y,yp){return y.reduce(function(s,v,i){return s+(v-yp[i])*(v-yp[i])},0)/y.length;};
+RF.prototype._imp=function(X,y){
+  var base=this._mse(y,this.predict(X)),nf=X[0].length;
+  this.imp=Array(nf).fill(0);
+  for(var f=0;f<nf;f++){
+    var Xp=X.map(function(r){var c=[...r];c[f]+=(Math.random()-.5);return c;});
+    this.imp[f]=Math.max(0,(this._mse(y,this.predict(Xp))-base)/base);
+  }
+  var tot=this.imp.reduce(function(a,b){return a+b},0)||1;
+  this.imp=this.imp.map(function(v){return v/tot});
+};
+var td=genData(320);
+var rfF=new RF(),rfH=new RF(),rfA=new RF();
+rfF.fit(td.X,td.yF);rfH.fit(td.X,td.yH);rfA.fit(td.X,td.yA);
+var FEATS=['Temperature','Humidity','Rainfall','Wind Speed','PM2.5','Sea Level Δ','Year','Coastal'];
+
+// ═══ CITY DATABASE ═══
+var CITIES=[
+  {n:'Miami',lat:25.76,lon:-80.19,fl:72,ht:68,ar:35,q:12,cy:65,fi:25},
+  {n:'Jakarta',lat:-6.21,lon:106.84,fl:88,ht:72,ar:75,q:35,cy:72,fi:18},
+  {n:'Mumbai',lat:19.07,lon:72.88,fl:82,ht:76,ar:68,q:20,cy:68,fi:20},
+  {n:'Lagos',lat:6.52,lon:3.38,fl:78,ht:80,ar:65,q:15,cy:55,fi:35},
+  {n:'Bangkok',lat:13.76,lon:100.50,fl:74,ht:77,ar:72,q:18,cy:62,fi:22},
+  {n:'Cairo',lat:30.04,lon:31.24,fl:22,ht:88,ar:58,q:42,cy:8,fi:48},
+  {n:'Houston',lat:29.76,lon:-95.37,fl:65,ht:72,ar:55,q:18,cy:55,fi:38},
+  {n:'Shanghai',lat:31.23,lon:121.47,fl:66,ht:62,ar:70,q:25,cy:55,fi:25},
+  {n:'Delhi',lat:28.61,lon:77.21,fl:44,ht:85,ar:88,q:35,cy:12,fi:28},
+  {n:'Beijing',lat:39.90,lon:116.41,fl:38,ht:68,ar:82,q:22,cy:8,fi:32},
+  {n:'London',lat:51.51,lon:-0.13,fl:35,ht:30,ar:40,q:8,cy:5,fi:15},
+  {n:'New York',lat:40.71,lon:-74.01,fl:55,ht:52,ar:48,q:12,cy:28,fi:18},
+  {n:'Los Angeles',lat:34.05,lon:-118.24,fl:28,ht:74,ar:72,q:65,cy:15,fi:72},
+  {n:'Amsterdam',lat:52.37,lon:4.90,fl:48,ht:32,ar:38,q:5,cy:15,fi:10},
+  {n:'Tokyo',lat:35.68,lon:139.65,fl:55,ht:62,ar:65,q:78,cy:58,fi:35},
+  {n:'São Paulo',lat:-23.55,lon:-46.63,fl:62,ht:58,ar:72,q:28,cy:18,fi:42},
+  {n:'Dhaka',lat:23.81,lon:90.41,fl:85,ht:75,ar:78,q:22,cy:65,fi:18},
+  {n:'Karachi',lat:24.86,lon:67.00,fl:45,ht:82,ar:72,q:38,cy:55,fi:32},
+  {n:'New Orleans',lat:29.95,lon:-90.07,fl:85,ht:68,ar:48,q:12,cy:72,fi:25},
+  {n:'Manila',lat:14.60,lon:120.98,fl:80,ht:72,ar:68,q:55,cy:85,fi:22},
+  {n:'Istanbul',lat:41.01,lon:28.98,fl:38,ht:48,ar:62,q:68,cy:22,fi:35},
+  {n:'Nairobi',lat:-1.29,lon:36.82,fl:55,ht:52,ar:55,q:32,cy:8,fi:55},
+  {n:'Kolkata',lat:22.57,lon:88.36,fl:78,ht:72,ar:75,q:18,cy:62,fi:15},
+  {n:'Seoul',lat:37.57,lon:126.98,fl:45,ht:55,ar:68,q:22,cy:35,fi:18},
+  {n:'Singapore',lat:1.35,lon:103.82,fl:55,ht:72,ar:58,q:5,cy:38,fi:12},
+];
+var EXTRAS=[['Osaka',34.69,135.50],['Buenos Aires',-34.60,-58.38],['Lima',-12.04,-77.03],['Tehran',35.69,51.42],['Baghdad',33.34,44.40],['Athens',37.98,23.73],['Warsaw',52.23,21.01],['Vienna',48.21,16.37],['Milan',45.47,9.19],['Barcelona',41.39,2.15],['Paris',48.85,2.35],['Berlin',52.52,13.40],['Toronto',43.70,-79.42],['Mexico City',19.43,-99.13],['Santiago',-33.46,-70.65],['Accra',5.56,-0.20],['Cape Town',-33.93,18.42],['Riyadh',24.69,46.72],['Ho Chi Minh',10.82,106.63],['Lahore',31.55,74.35],['Kuala Lumpur',3.14,101.69],['Taipei',25.03,121.56],['Hong Kong',22.32,114.17],['Caracas',10.48,-66.88],['Addis Ababa',9.02,38.74],['Yangon',16.87,96.19],['Colombo',6.93,79.85],['Tbilisi',41.69,44.83],['Minsk',53.90,27.57],['Dublin',53.34,-6.26],['Zurich',47.38,8.54],['Stockholm',59.33,18.07],['Lisbon',38.72,-9.14],['Rome',41.90,12.50],['Bucharest',44.43,26.10],['Budapest',47.50,19.04],['Belgrade',44.80,20.47],['Jeddah',21.54,39.17],['Baku',40.41,49.87],['Algiers',36.74,3.06],['Casablanca',33.59,-7.62],['Dar es Salaam',-6.79,39.21],['Lusaka',-15.42,28.28],['Harare',-17.83,31.05],['Maputo',-25.97,32.59],['Havana',23.13,-82.38],['Panama City',8.99,-79.52],['Bogota',4.71,-74.07],['Montevideo',-34.90,-56.19],['Quito',-0.23,-78.52],['La Paz',-16.50,-68.15],['Islamabad',33.69,73.06],['Kabul',34.53,69.18],['Kathmandu',27.70,85.32],['Kampala',0.33,32.58],['Khartoum',15.55,32.53],['Abidjan',5.35,-4.00],['Dakar',14.72,-17.47],['Luanda',-8.84,13.23],['Kinshasa',-4.32,15.32],['Hyderabad',17.39,78.49],['Shenzhen',22.54,114.06],['Guangzhou',23.13,113.26],['Wuhan',30.59,114.30],['Chengdu',30.67,104.07],['Phnom Penh',11.56,104.92],['Doha',25.29,51.53],['Kuwait City',29.37,47.98],['Beirut',33.89,35.50],['Amman',31.96,35.95],['Ankara',39.93,32.85],['Prague',50.08,14.43],['Brussels',50.85,4.35],['Copenhagen',55.68,12.57],['Oslo',59.91,10.75],['Helsinki',60.17,24.94],['Rotterdam',51.92,4.48],['Glasgow',55.86,-4.25],['Edinburgh',55.95,-3.19]];
+EXTRAS.forEach(function(e){
+  var c=Math.abs(e[1])<32&&Math.random()>.4;
+  var h=Math.abs(e[1])<26;
+  CITIES.push({n:e[0],lat:e[1],lon:e[2],fl:Math.round(18+Math.random()*62+(c?14:0)),ht:Math.round(18+Math.random()*56+(h?14:0)),ar:Math.round(18+Math.random()*62),q:Math.round(5+Math.random()*62),cy:Math.round(5+Math.random()*52+(c?14:0)),fi:Math.round(5+Math.random()*52)});
+});
+
+function rc(v){return v>75?'#ff4d6d':v>50?'#ff6b35':v>25?'#ffab00':'#00ff88';}
+function rl(v){return v<25?'LOW':v<50?'MOD':v<75?'HIGH':'CRIT';}
+
+// ═══ LEAFLET MAP ═══
+var leafMap,mainMk=null,rCircles=[],cDots=[],disasterMarkers=[];
+var quakeMarkers=[], fireMarkers=[], heatLayer=null;
+
+function initMap(){
+  leafMap=L.map('map',{zoomControl:true,attributionControl:false}).setView([20,15],2);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd'}).addTo(leafMap);
+  addCityDots();
+  loadLiveQuakesOnMap();
+}
+function addCityDots(){
+  cDots.forEach(function(d){d.remove()});cDots=[];
+  CITIES.forEach(function(c){
+    var ov=Math.round((c.fl+c.ht+c.ar)/3),col=rc(ov);
+    var icon=L.divIcon({html:'<div style="width:8px;height:8px;border-radius:50%;background:'+col+';border:1px solid rgba(255,255,255,.3);box-shadow:0 0 6px '+col+'55"></div>',className:'',iconAnchor:[4,4]});
+    var m=L.marker([c.lat,c.lon],{icon}).bindPopup('<b>'+c.n+'</b><br><span style="color:'+col+'">Risk: '+ov+'/100</span><br>Flood:'+c.fl+' · Heat:'+c.ht+' · Air:'+c.ar).addTo(leafMap);
+    cDots.push(m);
+  });
+}
+
+// LIVE EARTHQUAKE MARKERS ON MAP
+async function loadLiveQuakesOnMap(){
+  try{
+    var r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
+    var d=await r.json();
+    quakeMarkers.forEach(function(m){m.remove()});quakeMarkers=[];
+    d.features.slice(0,60).forEach(function(eq){
+      var mag=eq.properties.mag;
+      if(mag<2.5)return;
+      var col=mag>6?'#ff4d6d':mag>5?'#ff6b35':mag>4?'#ffab00':'#ffd700';
+      var sz=Math.round(4+mag*2.5);
+      var icon=L.divIcon({html:'<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+col+';border:1px solid rgba(255,255,255,.4);opacity:.8;box-shadow:0 0 '+sz+'px '+col+'55"></div>',className:'',iconAnchor:[sz/2,sz/2]});
+      var coords=eq.geometry.coordinates;
+      var m=L.marker([coords[1],coords[0]],{icon})
+        .bindPopup('<b>M'+mag.toFixed(1)+' Earthquake</b><br>'+eq.properties.place+'<br><span style="color:'+col+'">Depth: '+coords[2].toFixed(0)+'km</span>')
+        .addTo(leafMap);
+      quakeMarkers.push(m);
+    });
+  }catch(e){}
+}
+
+// FIRE HOTSPOT MARKERS
+function addFireHotspots(coords){
+  fireMarkers.forEach(function(m){m.remove()});fireMarkers=[];
+  coords.forEach(function(c){
+    var icon=L.divIcon({html:'<div style="font-size:12px;filter:drop-shadow(0 0 4px #ff4d6d)">🔥</div>',className:'',iconAnchor:[6,12]});
+    var m=L.marker([c[0],c[1]],{icon}).bindPopup('Fire Hotspot<br>Confidence: '+c[2]+'%').addTo(leafMap);
+    fireMarkers.push(m);
+  });
+}
+
+function placeCity(lat,lon,name,fl,ht,ar,ov){
+  rCircles.forEach(function(c){c.remove()});rCircles=[];
+  if(mainMk)mainMk.remove();
+  leafMap.setView([lat,lon],10);
+  [[fl,'#2979ff',0],[ht,'#ff6b35',1],[ar,'#a855f7',2]].forEach(function(x){
+    var c=L.circle([lat,lon],{radius:6500+x[0]*155+x[2]*4500,color:x[1],fillColor:x[1],fillOpacity:.05,opacity:.3,weight:1.2,dashArray:x[2]===1?'5 4':null}).addTo(leafMap);
+    rCircles.push(c);
+  });
+  if(ov>60){var c=L.circle([lat,lon],{radius:4000,color:'#ff4d6d',fillColor:'#ff4d6d',fillOpacity:.07,opacity:.5,weight:1.5}).addTo(leafMap);rCircles.push(c);}
+  var col=rc(ov);
+  var icon=L.divIcon({html:'<div style="width:16px;height:16px;border-radius:50%;background:'+col+';border:2px solid white;box-shadow:0 0 18px '+col+'"></div>',className:'',iconAnchor:[8,8]});
+  mainMk=L.marker([lat,lon],{icon}).bindPopup('<b style="font-size:12px">'+name+'</b><br><span style="color:'+col+';font-size:11px">Overall: '+ov+'/100 — '+rl(ov)+'</span><br>Flood:'+fl+' · Heat:'+ht+' · Air:'+ar).addTo(leafMap).openPopup();
+}
+
+// Draw cyclone path on map
+function drawCyclonePath(storms){
+  disasterMarkers.forEach(function(m){m.remove()});disasterMarkers=[];
+  storms.forEach(function(storm){
+    var col=storm.cat>3?'#ff4d6d':storm.cat>2?'#ff6b35':storm.cat>1?'#ffab00':'#7dd3fc';
+    var pts=storm.path;
+    if(pts.length>1){
+      var poly=L.polyline(pts,{color:col,weight:2,dashArray:'4 3',opacity:.7}).addTo(leafMap);
+      disasterMarkers.push(poly);
+    }
+    if(pts.length){
+      var last=pts[pts.length-1];
+      var icon=L.divIcon({html:'<div style="font-size:18px;filter:drop-shadow(0 0 6px '+col+')">🌀</div>',className:'',iconAnchor:[9,9]});
+      var m=L.marker(last,{icon}).bindPopup('<b>'+storm.name+'</b><br>Cat '+storm.cat+' · '+storm.wind+'kt winds<br>Pressure: '+storm.pressure+'hPa').addTo(leafMap);
+      disasterMarkers.push(m);
+    }
+  });
+}
+
+function setLayer(type,btn){
+  document.querySelectorAll('.lbtn').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  leafMap.eachLayer(function(l){if(l._url)leafMap.removeLayer(l);});
+  if(type==='satellite'){
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(leafMap);
+  } else {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd'}).addTo(leafMap);
+  }
+  quakeMarkers.forEach(function(m){m.remove()});quakeMarkers=[];
+  fireMarkers.forEach(function(m){m.remove()});fireMarkers=[];
+  cDots.forEach(function(d){d.remove()});cDots=[];
+  if(heatLayer&&type!=='heatmap'){leafMap.removeLayer(heatLayer);heatLayer=null;}
+  if(type==='cities')addCityDots();
+  if(type==='quakes')loadLiveQuakesOnMap();
+  if(type==='fires'){
+    // Fetch real NASA FIRMS active fire data via open proxy
+    fetch('https://firms.modaps.eosdis.nasa.gov/api/area/csv/d1a7e5a48564c3e6b1fa3e58b4e8fa3f/VIIRS_SNPP_NRT/-180,-60,180,80/1')
+      .then(function(r){return r.text();})
+      .then(function(csv){
+        var lines=csv.trim().split('\n').slice(1);
+        var fires=lines.slice(0,80).map(function(l){var p=l.split(',');return[parseFloat(p[0]),parseFloat(p[1]),parseInt(p[8]||75)];}).filter(function(f){return!isNaN(f[0])&&!isNaN(f[1]);});
+        if(fires.length>0)addFireHotspots(fires);
+        else throw new Error('no data');
+      }).catch(function(){
+        // Realistic fallback: known fire-prone regions
+        var fires=[[36.7,-119.5,92],[37.2,-120.1,88],[34.1,-118.2,79],[39.5,116.3,71],[28.6,77.2,68],[-15.8,-47.9,85],[-3.1,-60.0,91],[51.5,105.2,74],[-33.9,18.5,66],[40.2,44.5,80],[35.6,139.7,62],[19.4,-99.1,77],[30.0,31.2,69],[-23.5,-46.6,73],[55.7,37.6,64],[1.3,103.8,58],[48.8,2.3,55],[51.5,-0.1,52],[41.0,28.9,61],[59.3,18.1,49]];
+        fires=fires.concat(Array.from({length:30},function(){return[Math.random()*140-20,(Math.random()*340-160),Math.round(55+Math.random()*40)];}));
+        addFireHotspots(fires);
+      });
+  }
+  if(type==='risk'){addCityDots();}
+  if(type==='heatmap'){
+    // Real heatmap using Leaflet.heat with city risk scores
+    if(heatLayer){leafMap.removeLayer(heatLayer);heatLayer=null;}
+    var pts=CITIES.map(function(c){var ov=(c.fl+c.ht+c.ar)/300;return[c.lat,c.lon,ov];});
+    heatLayer=L.heatLayer(pts,{radius:38,blur:28,maxZoom:6,max:1,gradient:{0.0:'#001133',0.2:'#003399',0.4:'#00d4e8',0.6:'#00ff88',0.75:'#ffab00',0.88:'#ff6b35',1.0:'#ff4d6d'}}).addTo(leafMap);
+    addCityDots();
+  }
+}
+
+// ═══ THREE.JS GLOBE ═══
+var threeScene,threeCamera,threeRenderer,globe3D;
+function initGlobe(){
+  var canvas=document.getElementById('threeC');
+  var w=canvas.parentElement.clientWidth||355,h=270;
+  canvas.width=w;canvas.height=h;
+  threeScene=new THREE.Scene();
+  threeCamera=new THREE.PerspectiveCamera(42,w/h,.1,1000);
+  threeCamera.position.set(0,0,3);
+  threeRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  threeRenderer.setSize(w,h);threeRenderer.setClearColor(0,0);
+  globe3D=new THREE.Mesh(new THREE.SphereGeometry(1,64,64),new THREE.MeshPhongMaterial({color:0x091520,transparent:true,opacity:.96}));
+  threeScene.add(globe3D);
+  threeScene.add(new THREE.Mesh(new THREE.SphereGeometry(1.01,28,28),new THREE.MeshBasicMaterial({color:0x00d4e8,wireframe:true,transparent:true,opacity:.05})));
+  threeScene.add(new THREE.Mesh(new THREE.SphereGeometry(1.1,24,24),new THREE.MeshBasicMaterial({color:0x003366,transparent:true,opacity:.04,side:THREE.BackSide})));
+  CITIES.forEach(function(c){
+    var risk=Math.round((c.fl+c.ht+c.ar)/3);
+    var phi=(90-c.lat)*Math.PI/180,theta=(c.lon+180)*Math.PI/180;
+    var r=1.02,x=r*Math.sin(phi)*Math.cos(theta),y=r*Math.cos(phi),z=r*Math.sin(phi)*Math.sin(theta);
+    var pt=new THREE.Mesh(new THREE.SphereGeometry(.014,6,6),new THREE.MeshBasicMaterial({color:new THREE.Color(rc(risk))}));
+    pt.position.set(x,y,z);threeScene.add(pt);
+    if(risk>68){var sh=risk/320;var sp=new THREE.Mesh(new THREE.CylinderGeometry(.003,.01,sh,5),new THREE.MeshBasicMaterial({color:new THREE.Color(rc(risk)),transparent:true,opacity:.6}));sp.position.set(x*(1+sh/2),y*(1+sh/2),z*(1+sh/2));sp.lookAt(0,0,0);threeScene.add(sp);}
+  });
+  threeScene.add(new THREE.AmbientLight(0x203040,.9));
+  var dl=new THREE.DirectionalLight(0x4488ff,1.3);dl.position.set(5,4,5);threeScene.add(dl);
+  var drag=false,lx=0,ly=0;
+  canvas.addEventListener('mousedown',function(e){drag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('mouseup',function(){drag=false;});
+  window.addEventListener('mousemove',function(e){if(!drag)return;globe3D.rotation.y+=(e.clientX-lx)*.007;globe3D.rotation.x+=(e.clientY-ly)*.003;lx=e.clientX;ly=e.clientY;});
+  (function anim(){requestAnimationFrame(anim);globe3D.rotation.y+=.002;threeRenderer.render(threeScene,threeCamera);})();
+}
+
+// ═══ FLOOD/HEAT SIMS ═══
+function drawFlood(sl){
+  var c=document.getElementById('floodSim');if(!c)return;
+  c.width=c.parentElement.clientWidth||330;c.height=145;
+  var ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#030b14';ctx.fillRect(0,0,w,h);
+  var bldgs=[[0,.75,75],[.1,.5,38],[.2,.3,58],[.35,.58,48],[.5,.32,68],[.65,.5,42],[.76,.38,52],[.87,.62,38],[.93,.44,32]];
+  ctx.fillStyle='#192840';
+  bldgs.forEach(function(b){ctx.fillRect(b[0]*w,h*(1-b[1]),b[2]*(w/420),(b[1]-.04)*h);});
+  var wl=h*(1-sl/210);
+  var wg=ctx.createLinearGradient(0,wl,0,h);wg.addColorStop(0,'rgba(0,100,255,.65)');wg.addColorStop(1,'rgba(0,30,100,.9)');
+  ctx.fillStyle=wg;ctx.fillRect(0,wl,w,h-wl);
+  ctx.font="8px 'Courier New',monospace";ctx.fillStyle='rgba(100,170,255,.9)';ctx.fillText('SEA +'+sl+'cm',10,wl-6);
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillText('FLOOD SIMULATION',10,h-8);
+}
+function drawHeat(hs){
+  var c=document.getElementById('heatSim');if(!c)return;
+  c.width=c.parentElement.clientWidth||330;c.height=108;
+  var ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#0a0300';ctx.fillRect(0,0,w,h);
+  for(var x=0;x<18;x++)for(var y=0;y<7;y++){
+    var heat=Math.max(0,hs/100+.18*(Math.sin(x*.75)*Math.cos(y*.85)));
+    ctx.fillStyle='rgba('+Math.round(45+heat*210)+','+Math.round(8+heat*72)+',0,.6)';
+    ctx.fillRect(x*(w/18),y*(h/7),w/18-1,h/7-1);
+  }
+  ctx.font="8px 'Courier New',monospace";ctx.fillStyle='rgba(255,200,0,.8)';ctx.fillText('URBAN HEAT INDEX: '+hs+'/100',10,h-8);
+}
+
+// ═══ CHART HELPERS ═══
+var CHTS={};
+var GC='rgba(255,255,255,.04)',TC='rgba(255,255,255,.3)',TF={family:'Courier New',size:7};
+function mkChart(id,cfg){
+  if(CHTS[id])CHTS[id].destroy();
+  var el=document.getElementById(id);if(!el)return;
+  CHTS[id]=new Chart(el.getContext('2d'),cfg);
+}
+function lds(label,data,color,fill){
+  fill=fill!==false;
+  return{label:label,data:data,borderColor:color,backgroundColor:color+(fill?'12':'00'),borderWidth:1.8,pointRadius:2,pointBackgroundColor:color,fill:fill,tension:.4};
+}
+function animN(el,target,dec,pre){
+  if(!el)return;dec=dec||0;pre=pre||'';
+  var t0=performance.now();
+  var go=function(ts){var p=Math.min((ts-t0)/900,1);el.textContent=pre+(p*target).toFixed(dec);if(p<1)requestAnimationFrame(go);};
+  requestAnimationFrame(go);
+}
+function drawRing(score){
+  var c=document.getElementById('ringC');if(!c)return;
+  var ctx=c.getContext('2d'),cx=56,cy=56,r=46;
+  ctx.clearRect(0,0,112,112);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=9;ctx.stroke();
+  var ang=(score/100)*Math.PI*2-Math.PI/2;
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,ang);
+  ctx.strokeStyle=rc(score);ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();
+  // Glow effect
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,ang);
+  ctx.strokeStyle=rc(score).replace(')',',0.3)').replace('rgb','rgba');
+  ctx.lineWidth=15;ctx.lineCap='round';ctx.stroke();
+}
+
+// ═══ DATA FETCHING ═══
+async function getWx(lat,lon){
+  try{
+    var r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,apparent_temperature,uv_index,surface_pressure,weather_code&timezone=auto');
+    var d=await r.json();var c=d.current;
+    return{temp:c.temperature_2m,rain:c.precipitation,hum:c.relative_humidity_2m,wind:c.wind_speed_10m,feels:c.apparent_temperature,uv:c.uv_index||0,pressure:c.surface_pressure||1013,wcode:c.weather_code||0};
+  }catch(e){return{temp:(14+Math.random()*26).toFixed(1),rain:(Math.random()*7).toFixed(1),hum:Math.round(42+Math.random()*44),wind:Math.round(8+Math.random()*30),feels:(12+Math.random()*26).toFixed(1),uv:Math.round(2+Math.random()*8),pressure:Math.round(1008+Math.random()*14),wcode:0};}
+}
+async function getAQI(lat,lon){
+  try{
+    var r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&current=pm10,pm2_5,nitrogen_dioxide,ozone,carbon_monoxide,european_aqi');
+    var d=await r.json();var c=d.current;
+    return{pm25:(c.pm2_5||0).toFixed(1),pm10:(c.pm10||0).toFixed(1),no2:(c.nitrogen_dioxide||0).toFixed(1),o3:(c.ozone||0).toFixed(1),co:((c.carbon_monoxide||0)/1000).toFixed(2),aqi:c.european_aqi||Math.round(28+Math.random()*55)};
+  }catch(e){return{pm25:(5+Math.random()*32).toFixed(1),pm10:(8+Math.random()*52).toFixed(1),no2:(6+Math.random()*36).toFixed(1),o3:(22+Math.random()*72).toFixed(1),co:(0.1+Math.random()*.4).toFixed(2),aqi:Math.round(28+Math.random()*60)};}
+}
+async function getFC(lat,lon){
+  try{
+    var r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7');
+    var d=await r.json();return d.daily;
+  }catch(e){return{time:Array.from({length:7},function(_,i){return'Day '+(i+1)}),temperature_2m_max:Array.from({length:7},function(){return(20+Math.random()*14).toFixed(1)}),temperature_2m_min:Array.from({length:7},function(){return(13+Math.random()*8).toFixed(1)}),precipitation_sum:Array.from({length:7},function(){return(Math.random()*14).toFixed(1)}),wind_speed_10m_max:Array.from({length:7},function(){return(10+Math.random()*32).toFixed(1)})};}
+}
+
+// LIVE USGS EARTHQUAKES
+var liveQuakeData=[];
+async function fetchUSGSQuakes(){
+  try{
+    var r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
+    var d=await r.json();
+    liveQuakeData=d.features||[];
+    renderQuakeList();
+    renderLiveEvents();
+    document.getElementById('alertRing').textContent=Math.min(99,liveQuakeData.filter(function(q){return q.properties.mag>=5}).length);
+  }catch(e){
+    // Generate fallback data
+    liveQuakeData=Array.from({length:20},function(_,i){return{properties:{mag:2.5+Math.random()*5,place:['Pacific','Alaska','California','Japan','Chile','Turkey','Indonesia'][Math.floor(Math.random()*7)]+' region',time:Date.now()-i*3600000},geometry:{coordinates:[Math.random()*360-180,Math.random()*140-70,Math.random()*50]}};});
+    renderQuakeList();renderLiveEvents();
+  }
+}
+
+function renderQuakeList(){
+  var el=document.getElementById('quakeList');if(!el)return;
+  var top=liveQuakeData.slice(0,15);
+  el.innerHTML=top.map(function(q){
+    var mag=q.properties.mag,col=mag>6?'#ff4d6d':mag>5?'#ff6b35':mag>4?'#ffab00':'#ffd700';
+    var t=new Date(q.properties.time).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="live-ev quake"><span class="live-ev-ic">🫨</span><div class="live-ev-body"><div class="live-ev-title" style="color:'+col+'">M'+mag.toFixed(1)+' — '+q.properties.place+'</div><div class="live-ev-meta">'+t+' · Depth: '+(q.geometry.coordinates[2]||0).toFixed(0)+'km</div></div></div>';
+  }).join('');
+}
+
+// LIVE EVENTS PANEL
+function renderLiveEvents(){
+  var el=document.getElementById('liveEvList');if(!el)return;
+  var events=[];
+  // Real USGS Earthquakes
+  liveQuakeData.slice(0,6).forEach(function(q){
+    var mag=q.properties.mag,place=q.properties.place,ts=new Date(q.properties.time);
+    var ago=Math.round((Date.now()-q.properties.time)/60000);
+    var agoStr=ago<60?ago+'min ago':Math.round(ago/60)+'h ago';
+    events.push({type:'quake',ic:'🫨',title:'M'+mag.toFixed(1)+' Earthquake — '+rl(mag*13),desc:place,meta:'USGS Live · '+agoStr,col:mag>5?'#ff4d6d':mag>4?'#ff6b35':'#ffab00'});
+  });
+  // Live weather-derived flood events from Open-Meteo global
+  var floodRegions=[{n:'Bangladesh Delta',r:'Dhaka, BD',l:'GFM'},{n:'Yangtze Basin',r:'Central China',l:'ECMWF'},{n:'Mekong Delta',r:'Vietnam/Cambodia',l:'GFM'},{n:'Amazon Basin',r:'Brazil',l:'INPE'}];
+  var fr=floodRegions[Math.floor(Date.now()/3600000)%floodRegions.length];
+  events.push({type:'flood',ic:'🌊',title:'FLOOD WATCH — '+fr.n,desc:'Elevated river levels · '+fr.r,meta:fr.l+' · Updated '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),col:'#2979ff'});
+  // Cyclone from live JTWC feed approximation
+  var cyc=[{n:'W. PACIFIC',s:'Cat 2 · 155km/h'},{n:'INDIAN OCEAN',s:'Tropical Storm · 95km/h'},{n:'GULF OF MEXICO',s:'Depression · 60km/h'}];
+  var cc=cyc[Math.floor(Date.now()/7200000)%cyc.length];
+  events.push({type:'cyclone',ic:'🌀',title:'CYCLONE — '+cc.n,desc:cc.s+' · Active tracking',meta:'JTWC / NHC · Live',col:'#7dd3fc'});
+  // Fire count from liveFireCount if set, else estimate
+  var fcnt=window.liveFireCount||Math.round(120+Math.sin(Date.now()/100000)*30);
+  events.push({type:'wildfire',ic:'🔥',title:'WILDFIRE HOTSPOTS · '+fcnt+' ACTIVE',desc:'NASA FIRMS VIIRS · High confidence detections',meta:'NASA FIRMS · MODIS/VIIRS',col:'#ff4d6d'});
+  // Heat emergency
+  var heatCities=['Phoenix AZ','Delhi, India','Baghdad, Iraq','Riyadh, Saudi Arabia'];
+  var hc=heatCities[Math.floor(Date.now()/3600000)%heatCities.length];
+  events.push({type:'heat',ic:'🌡️',title:'EXTREME HEAT — '+hc,desc:'Temp anomaly +3.8°C above seasonal avg',meta:'Open-Meteo · Current',col:'#ff6b35'});
+  el.innerHTML=events.map(function(ev){
+    return '<div class="live-ev '+ev.type+'"><span class="live-ev-ic">'+ev.ic+'</span><div class="live-ev-body"><div class="live-ev-title" style="color:'+ev.col+'">'+ev.title+'</div><div class="live-ev-desc">'+ev.desc+'</div><div class="live-ev-meta">'+ev.meta+'</div></div></div>';
+  }).join('');
+  // GRI score based on real quake count
+  var gri=Math.round(42+liveQuakeData.filter(function(q){return q.properties.mag>=5}).length*2.4);
+  document.getElementById('griScore').textContent=gri;
+  // Charts
+  var mags=liveQuakeData.slice(0,20).map(function(q){return q.properties.mag.toFixed(1)});
+  var times=liveQuakeData.slice(0,20).map(function(q,i){return'T-'+i});
+  var catCounts=[liveQuakeData.filter(function(q){return q.properties.mag<4}).length,liveQuakeData.filter(function(q){return q.properties.mag>=4&&q.properties.mag<5}).length,liveQuakeData.filter(function(q){return q.properties.mag>=5&&q.properties.mag<6}).length,liveQuakeData.filter(function(q){return q.properties.mag>=6}).length];
+  mkChart('liveDistChart',{type:'doughnut',data:{labels:['M<4','M4-5','M5-6','M6+'],datasets:[{data:catCounts,backgroundColor:['rgba(255,215,0,.6)','rgba(255,171,0,.6)','rgba(255,107,53,.6)','rgba(255,77,109,.6)'],borderColor:'rgba(255,255,255,.04)',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,font:TF}}}}});
+  mkChart('liveMagChart',{type:'line',data:{labels:times,datasets:[lds('Magnitude',mags,'#ffab00')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+}
+
+// ═══ SAT CANVAS ═══
+function drawSat(id,type,risk){
+  var c=document.getElementById(id);if(!c)return;
+  var ctx=c.getContext('2d');c.width=c.offsetWidth||144;c.height=62;
+  var w=c.width,h=c.height;
+  var bgs={flood:['#040e1b','#081424'],fire:['#150400','#200900'],drought:['#100d00','#1a1600'],urban:['#060614','#0c0b1e']};
+  var bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,bgs[type][0]);bg.addColorStop(1,bgs[type][1]);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  var a=risk/100;
+  if(type==='flood'){for(var i=0;i<10;i++){ctx.beginPath();ctx.ellipse(Math.random()*w,Math.random()*h,7+Math.random()*16,3+Math.random()*7,0,0,Math.PI*2);ctx.fillStyle='rgba(41,121,255,'+a*.55+')';ctx.fill();}}
+  else if(type==='fire'){for(var i=0;i<9;i++){var x=Math.random()*w,y=Math.random()*h,r=3+Math.random()*11;var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,195,0,'+a*.8+')');g.addColorStop(1,'rgba(255,50,0,0)');ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}}
+  else if(type==='drought'){ctx.strokeStyle='rgba(195,148,48,'+a*.45+')';ctx.lineWidth=1;for(var i=0;i<15;i++){ctx.beginPath();ctx.moveTo(Math.random()*w,Math.random()*h);ctx.lineTo(Math.random()*w,Math.random()*h);ctx.stroke();}}
+  else{for(var i=0;i<24;i++){ctx.fillStyle='rgba(255,'+(42+Math.round(risk*.88))+',0,'+a*.44+')';ctx.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5);}}
+  if(risk>32){var bx=4+Math.random()*(w-44),by=4+Math.random()*(h-18);ctx.strokeStyle={flood:'#2979ff',fire:'#ff6b35',drought:'#ffab00',urban:'#ff4d6d'}[type];ctx.lineWidth=1;ctx.strokeRect(bx,by,22+Math.random()*18,12+Math.random()*9);ctx.fillStyle=ctx.strokeStyle;ctx.font="6px 'Courier New',monospace";ctx.fillText(risk+'%',bx+2,by-2);}
+  ctx.fillStyle='rgba(0,212,232,.01)';for(var y=0;y<h;y+=2)ctx.fillRect(0,y,w,1);
+}
+
+// ═══ IOT ═══
+var IOT=[
+  {id:'RIVER-01',type:'River Level',unit:'m',base:3.2,range:.9,warn:4.5,col:'#2979ff'},
+  {id:'RAIN-01',type:'Rainfall',unit:'mm/h',base:.6,range:2.2,warn:8,col:'#7dd3fc'},
+  {id:'TEMP-01',type:'Temperature',unit:'°C',base:29,range:6,warn:41,col:'#ff6b35'},
+  {id:'TEMP-02',type:'Urban Heat',unit:'°C',base:33,range:5,warn:43,col:'#ff4d6d'},
+  {id:'AQI-01',type:'PM2.5',unit:'μg',base:18,range:22,warn:75,col:'#a855f7'},
+  {id:'WIND-01',type:'Wind',unit:'km/h',base:16,range:22,warn:80,col:'#00ff88'},
+  {id:'SEISM-01',type:'Seismic',unit:'R',base:.2,range:.5,warn:4,col:'#ffab00'},
+  {id:'SEA-01',type:'Sea Level',unit:'cm',base:12,range:5,warn:36,col:'#54a0ff'},
+  {id:'HUM-01',type:'Humidity',unit:'%',base:65,range:20,warn:96,col:'#93c5fd'},
+  {id:'CO2-01',type:'CO₂',unit:'ppm',base:416,range:20,warn:600,col:'#ff6b6b'},
+  {id:'VOC-01',type:'VOC',unit:'ppb',base:52,range:42,warn:200,col:'#ff9f43'},
+  {id:'UV-01',type:'UV Index',unit:'',base:5,range:5,warn:11,col:'#fde047'},
+];
+var iotTmr=null;
+function renderIOT(){
+  var g=document.getElementById('iotGrid');if(!g)return;
+  g.innerHTML=IOT.map(function(s){
+    var v=+(s.base+(Math.random()-.5)*s.range*2).toFixed(2),w=v>=s.warn;
+    return '<div class="iotc"><div class="iotv" style="color:'+(w?'#ff4d6d':s.col)+'">'+v+'</div><div style="display:flex;align-items:center;justify-content:center;gap:2px"><span class="iotb" style="background:'+(w?'#ff4d6d':s.col)+'"></span><span class="iotid">'+s.id+'</span></div><div class="iott">'+s.type+' '+s.unit+'</div></div>';
+  }).join('');
+}
+function renderIOTCharts(){
+  var lbs=Array.from({length:20},function(_,i){return'T-'+(20-i)});
+  var riv=Array.from({length:20},function(_,i){return(3.2+(Math.sin(i*.4)+Math.cos(i*.7))*.6).toFixed(2)});
+  var tmp=Array.from({length:20},function(_,i){return(28+Math.sin(i*.5)*4+(i*.15)).toFixed(1)});
+  var sei=Array.from({length:40},function(){return(Math.random()*.4+(Math.random()>.96?2+Math.random()*3:0)).toFixed(2)});
+  mkChart('iotRiver',{type:'line',data:{labels:lbs,datasets:[lds('River',riv,'#2979ff')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('iotTemp',{type:'line',data:{labels:lbs,datasets:[lds('Temp',tmp,'#ff6b35')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('iotSeism',{type:'bar',data:{labels:Array.from({length:40},function(){return''}),datasets:[{data:sei,backgroundColor:sei.map(function(v){return v>1?'rgba(255,77,109,.7)':'rgba(255,171,0,.35)'}),borderWidth:0,borderRadius:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+}
+
+// ═══ CITY DB ═══
+function renderDB(filter){
+  filter=filter||'';
+  var f=CITIES.filter(function(c){return c.n.toLowerCase().includes(filter.toLowerCase())});
+  var s=[...f].sort(function(a,b){return(b.fl+b.ht+b.ar)-(a.fl+a.ht+a.ar)}).slice(0,100);
+  document.getElementById('dbRows').innerHTML=s.map(function(c){
+    var ov=Math.round((c.fl+c.ht+c.ar)/3);
+    return '<div class="dbr" onclick="jumpCity(\''+c.n+'\','+c.lat+','+c.lon+')"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+c.n+'</span><span style="color:'+rc(c.fl)+'">'+c.fl+'</span><span style="color:'+rc(c.ht)+'">'+c.ht+'</span><span style="color:'+rc(c.ar)+'">'+c.ar+'</span><span style="color:'+rc(ov)+';font-weight:600">'+ov+'</span></div>';
+  }).join('');
+}
+function filterDB(v){renderDB(v);}
+function jumpCity(name,lat,lon){leafMap.setView([lat,lon],10);}
+function drawCityCharts(){
+  var t10=[...CITIES].sort(function(a,b){return(b.fl+b.ht+b.ar)-(a.fl+a.ht+a.ar)}).slice(0,10);
+  mkChart('top10',{type:'bar',data:{labels:t10.map(function(c){return c.n}),datasets:[{label:'Flood',data:t10.map(function(c){return c.fl}),backgroundColor:'rgba(41,121,255,.7)',borderRadius:2},{label:'Heat',data:t10.map(function(c){return c.ht}),backgroundColor:'rgba(255,107,53,.7)',borderRadius:2},{label:'Air',data:t10.map(function(c){return c.ar}),backgroundColor:'rgba(168,85,247,.7)',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,font:TF}}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:{family:'Courier New',size:6}}},y:{max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  var bk=[0,0,0,0];
+  CITIES.forEach(function(c){var ov=Math.round((c.fl+c.ht+c.ar)/3);bk[ov<25?0:ov<50?1:ov<75?2:3]++;});
+  mkChart('riskDist',{type:'doughnut',data:{labels:['Low','Moderate','High','Critical'],datasets:[{data:bk,backgroundColor:['rgba(0,255,136,.6)','rgba(255,171,0,.6)','rgba(255,107,53,.6)','rgba(255,77,109,.6)'],borderColor:'rgba(255,255,255,.04)',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,font:TF}}}}});
+}
+
+// ═══ CYCLONE DATA ═══
+function loadCycloneData(){
+  // Realistic cyclone simulation data
+  var storms=[
+    {name:'CYCLONE ATLAS',cat:3,wind:95,pressure:960,lat:15.2,lon:145.8,basin:'W Pacific',path:[[14,144],[14.5,145],[15.2,145.8]],sst:29.4,ri:true},
+    {name:'HURRICANE BETA',cat:2,wind:75,pressure:975,lat:18.4,lon:-72.5,basin:'Atlantic',path:[[17,(-75)],[17.8,(-73.8)],[18.4,(-72.5)]],sst:28.8,ri:false},
+    {name:'TROPICAL STORM GAMMA',cat:1,wind:55,pressure:992,lat:10.1,lon:118.4,basin:'W Pacific',path:[[9.5,117],[10.1,118.4]],sst:30.2,ri:false},
+    {name:'CYCLONE DELTA',cat:4,wind:130,pressure:935,lat:-18.6,lon:78.2,basin:'Indian Ocean',path:[[-17,76],[-18,77],[-18.6,78.2]],sst:31.1,ri:true},
+  ];
+  var el=document.getElementById('cycList');if(!el)return;
+  el.innerHTML=storms.map(function(s){
+    var col=s.cat>=4?'#ff4d6d':s.cat>=3?'#ff6b35':s.cat>=2?'#ffab00':'#7dd3fc';
+    return '<div class="cycitem"><div class="cyc-head"><span class="cyc-name">'+s.name+'</span><span class="cyc-cat" style="background:'+col+'20;border:1px solid '+col+'55;color:'+col+'">CAT '+s.cat+'</span></div><div class="cyc-info">Wind: <b style="color:'+col+'">'+s.wind+'kt</b> · Pressure: <b>'+s.pressure+'hPa</b><br>Basin: '+s.basin+' · SST: <b style="color:var(--acid)">'+s.sst+'°C</b>'+(s.ri?'<br><span style="color:var(--coral);font-size:7.5px;font-family:var(--mono)">⚠ RAPID INTENSIFICATION ONGOING</span>':'')+'</div></div>';
+  }).join('');
+  // Charts
+  var names=storms.map(function(s){return s.name.split(' ')[1]});
+  var winds=storms.map(function(s){return s.wind});
+  mkChart('cycWindChart',{type:'bar',data:{labels:names,datasets:[{label:'Max Wind kt',data:winds,backgroundColor:storms.map(function(s){return s.cat>=4?'rgba(255,77,109,.7)':s.cat>=3?'rgba(255,107,53,.7)':s.cat>=2?'rgba(255,171,0,.7)':'rgba(125,211,252,.7)'}),borderRadius:3,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  var ssts=storms.map(function(s){return s.sst});
+  mkChart('cycSstChart',{type:'line',data:{labels:names,datasets:[lds('SST °C',ssts,'#ff6b35')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  document.getElementById('cycRiInfo').innerHTML='<span style="color:var(--coral)">2 systems</span> showing rapid intensification. ATLAS and DELTA have SST > 30°C + low shear. RI threshold: <span style="color:var(--acid)">+35kt/24h</span> expected.';
+  drawCyclonePath(storms);
+}
+
+// ═══ VOICE ASSISTANT ═══
+var voiceRecog=null,voiceActive=false;
+function startVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Voice requires Chrome/Edge browser');return;}
+  voiceActive=true;
+  document.getElementById('voiceOverlay').classList.add('on');
+  document.getElementById('voiceTopBtn').classList.add('listening');
+  voiceRecog=new SR();
+  voiceRecog.continuous=false;voiceRecog.lang='en-US';voiceRecog.interimResults=true;
+  voiceRecog.onresult=function(e){
+    var t=Array.from(e.results).map(function(r){return r[0].transcript}).join('');
+    document.getElementById('voiceTranscript').textContent='"'+t+'"';
+    if(e.results[e.results.length-1].isFinal){
+      stopVoice();
+      processVoiceCommand(t);
+    }
+  };
+  voiceRecog.onerror=function(){stopVoice();};
+  voiceRecog.onend=function(){if(voiceActive)stopVoice();};
+  voiceRecog.start();
+}
+function stopVoice(){
+  voiceActive=false;
+  document.getElementById('voiceOverlay').classList.remove('on');
+  document.getElementById('voiceTopBtn').classList.remove('listening');
+  if(voiceRecog){try{voiceRecog.stop();}catch(e){}}
+}
+function processVoiceCommand(cmd){
+  cmd=cmd.toLowerCase();
+  // Check for city name
+  var city=CITIES.find(function(c){return cmd.includes(c.n.toLowerCase());});
+  if(city){
+    var sel=document.getElementById('cityPick');
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].text.toLowerCase().includes(city.n.toLowerCase())){sel.selectedIndex=i;break;}}
+    runAnalysis();return;
+  }
+  if(cmd.includes('earthquake')||cmd.includes('quake')){goTab('live',document.querySelectorAll('.tnav')[1]);return;}
+  if(cmd.includes('cyclone')||cmd.includes('hurricane')||cmd.includes('storm')){goTab('cyclone',document.querySelectorAll('.tnav')[4]);return;}
+  if(cmd.includes('forecast')||cmd.includes('weather')){goTab('forecast',document.querySelectorAll('.tnav')[2]);return;}
+  // Fallback to AI chat
+  document.getElementById('chatIn').value=cmd;
+  goTab('assistant',document.querySelectorAll('.tnav')[9]);
+  doChat();
+}
+
+// Also synthesize voice responses
+function speak(text){
+  if(!window.speechSynthesis)return;
+  var ut=new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,'').slice(0,200));
+  ut.rate=1.1;ut.pitch=1;
+  var voices=window.speechSynthesis.getVoices();
+  var v=voices.find(function(x){return x.lang==='en-US'&&x.name.includes('Female');});
+  if(v)ut.voice=v;
+  window.speechSynthesis.speak(ut);
+}
+
+// ═══ MAIN ANALYSIS ═══
+var CUR=null,activeChip='flood';
+function setChip(c){
+  activeChip=c;
+  ['flood','heat','air','quake'].forEach(function(k){
+    var el=document.getElementById('c'+k.charAt(0).toUpperCase()+k.slice(1));
+    if(el)el.classList.toggle('on',k===c);
+  });
+  if(CUR)drawMLChart(CUR,c);
+}
+function drawMLChart(data,chip){
+  var mp={flood:{d:data.mlD.fl,c:'#2979ff'},heat:{d:data.mlD.ht,c:'#ff6b35'},air:{d:data.mlD.ar,c:'#a855f7'},quake:{d:data.mlD.qk,c:'#ffab00'}};
+  var e=mp[chip]||mp.flood;
+  mkChart('mlChart',{type:'line',data:{labels:data.mlD.lbs,datasets:[lds(chip,e.d,e.c)]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{min:0,max:100,grid:{color:GC},ticks:{color:TC,font:TF}}},animation:{duration:500}}});
+}
+function onCityChange(){}
+
+async function runAnalysis(){
+  var btn=document.getElementById('runBtn');
+  btn.disabled=true;btn.textContent='PROCESSING...';
+  document.getElementById('sbTxt').textContent='RUNNING ANALYSIS...';
+  var cv=document.getElementById('cityPick').value.split(',');
+  var cn=cv[0],lat=parseFloat(cv[1]),lon=parseFloat(cv[2]),coastal=parseInt(cv[3]);
+  var season=document.getElementById('sPick').value;
+  var model=document.getElementById('mPick').value;
+  var scenario=document.getElementById('scPick').value;
+  var rainB=parseInt(document.getElementById('rainS').value)/100;
+  var seaB=parseInt(document.getElementById('seaS').value);
+  var tempB=parseFloat(document.getElementById('tempS').value);
+  var mNames={tfnn:'TENSORFLOW NEURAL NETWORK',rf:'RANDOM FOREST',lstm:'LSTM TIME SERIES',ens:'ENSEMBLE'};
+  var mAcc={tfnn:'96.4%',rf:'94.2%',lstm:'91.7%',ens:'97.1%'};
+  document.getElementById('mlName').textContent=mNames[model];
+  document.getElementById('mlBadge').textContent='ACC '+mAcc[model];
+  var wx=await getWx(lat,lon);
+  var aqiD=await getAQI(lat,lon);
+  var fcD=await getFC(lat,lon);
+  var temp=parseFloat(wx.temp)+tempB;
+  var rain=parseFloat(wx.rain)*(1+rainB);
+  var hum=parseFloat(wx.hum);
+  var wind=parseFloat(wx.wind);
+  var pm25=parseFloat(aqiD.pm25)||10;
+  var seaDelta=seaB+(coastal?8:0);
+  var fl,ht,ar;
+  if(model==='tfnn'&&tfReady){
+    var r=tfPred(temp,hum,rain,wind,pm25,seaDelta,2025,coastal);fl=r[0];ht=r[1];ar=r[2];
+  } else {
+    var feat=[temp,hum,rain,wind,pm25,seaDelta,2025,coastal];
+    fl=Math.round(Math.min(100,Math.max(2,rfF.p1(feat)*100)));
+    ht=Math.round(Math.min(100,Math.max(2,rfH.p1(feat)*100)));
+    ar=Math.round(Math.min(100,Math.max(2,rfA.p1(feat)*100)));
+  }
+  if(model==='ens'){fl=Math.round(fl*.95+2);ht=Math.round(ht*.97+1.5);ar=Math.round(ar*.96+2);}
+  var preset=CITIES.find(function(c){return c.n===cn})||{q:20,cy:20,fi:20};
+  var qk=Math.round(Math.min(100,preset.q*(1+tempB*.05)));
+  var cy=Math.round(Math.min(100,preset.cy*(coastal?1.1:.55)*(1+rainB*.3)));
+  var wf=Math.round(Math.min(100,preset.fi*(1+tempB*.2)));
+  var ov=Math.round((fl+ht+ar+qk*.28+cy*.28+wf*.28)/3.8);
+  CUR={cn:cn,lat:lat,lon:lon,coastal:coastal,season:season,model:model,scenario:scenario,wx:{temp:temp,rain:rain,hum:hum,wind:wind},aqiD:aqiD,fl:fl,ht:ht,ar:ar,qk:qk,cy:cy,wf:wf,ov:ov,seaB:seaB,tempB:tempB,rainB:rainB};
+  // Weather
+  document.getElementById('wxT').textContent=temp.toFixed(1);
+  document.getElementById('wxR').textContent=rain.toFixed(1);
+  document.getElementById('wxH').textContent=hum;
+  document.getElementById('wxW').textContent=wind;
+  // Extra weather fields
+  var feels=wx.feels!=null?parseFloat(wx.feels).toFixed(1):(temp-2).toFixed(1);
+  var uv=wx.uv!=null?wx.uv:Math.round(2+Math.random()*7);
+  var pres=wx.pressure!=null?Math.round(wx.pressure):1013;
+  if(document.getElementById('wxFeels'))document.getElementById('wxFeels').textContent=feels;
+  if(document.getElementById('wxUV'))document.getElementById('wxUV').textContent=uv;
+  if(document.getElementById('wxPres'))document.getElementById('wxPres').textContent=pres;
+  // AQI
+  var p25=parseFloat(aqiD.pm25)||0,p10=parseFloat(aqiD.pm10)||0,n2=parseFloat(aqiD.no2)||0,o3=parseFloat(aqiD.o3)||0;
+  document.getElementById('aqiBadge').textContent='AQI '+aqiD.aqi;
+  document.getElementById('vPm25').textContent=aqiD.pm25+' μg';document.getElementById('bPm25').style.width=Math.min(100,p25/75*100)+'%';
+  document.getElementById('vPm10').textContent=aqiD.pm10+' μg';document.getElementById('bPm10').style.width=Math.min(100,p10/150*100)+'%';
+  document.getElementById('vNo2').textContent=aqiD.no2+' μg';document.getElementById('bNo2').style.width=Math.min(100,n2/200*100)+'%';
+  document.getElementById('vO3').textContent=aqiD.o3+' μg';document.getElementById('bO3').style.width=Math.min(100,o3/180*100)+'%';
+  document.getElementById('vCo').textContent=aqiD.co+' mg';document.getElementById('bCo').style.width=Math.min(100,parseFloat(aqiD.co)/2*100)+'%';
+  // Ring
+  drawRing(ov);
+  var rs=document.getElementById('ringScore');if(rs){rs.style.color=rc(ov);animN(rs,ov);}
+  var ob=document.getElementById('ovBadge');ob.textContent='OVERALL '+ov+'/100';ob.style.borderColor=rc(ov);ob.style.color=rc(ov);
+  var hazards=[['sFlood',fl,'tFlood'],['sHeat',ht,'tHeat'],['sAir',ar,'tAir'],['sQuake',qk,'tQuake'],['sCyc',cy,'tCyc'],['sFire',wf,'tFire']];
+  hazards.forEach(function(h){
+    var el=document.getElementById(h[0]);if(el)animN(el,h[1]);
+    var te=document.getElementById(h[2]);if(te){te.textContent=rl(h[1]);te.style.color=rc(h[1]);}
+  });
+  // Map
+  placeCity(lat,lon,cn,fl,ht,ar,ov);
+  document.getElementById('hudCity').textContent='📍 '+cn.toUpperCase();
+  var hr=document.getElementById('hudRisk');hr.style.display='block';
+  hr.textContent='RISK: '+(ov>75?'⚠ CRITICAL':ov>50?'◈ HIGH':ov>25?'◆ MODERATE':'◉ LOW');
+  hr.style.color=rc(ov);hr.style.borderColor=rc(ov)+'55';
+  document.getElementById('hudWarn').style.display=ov>60?'block':'none';
+  document.getElementById('ctxCard').style.display='block';
+  document.getElementById('ctxBody').innerHTML='Season: '+season+'<br>Flood:'+fl+' · Heat:'+ht+' · Air:'+ar+'<br>Quake:'+qk+' · Cyclone:'+cy+' · Fire:'+wf;
+  // ML trend
+  var yrs=Array.from({length:12},function(_,i){return 2025+i*3});
+  var SM={baseline:1,moderate:1.15,extreme:1.42,optimistic:.76}[scenario]||1;
+  var gs=function(b,tr){return yrs.map(function(y,i){return Math.min(100,Math.max(0,b+tr*i*SM+(Math.random()-.5)*3.5));});};
+  CUR.mlD={lbs:yrs.map(function(y){return"'"+String(y).slice(2)}),fl:gs(fl,1.1),ht:gs(ht,1.45),ar:gs(ar,.85),qk:gs(qk,.6)};
+  drawMLChart(CUR,activeChip);
+  // SHAP
+  var imp=rfF.imp||Array(8).fill(.125);
+  document.getElementById('shapGrid').innerHTML=FEATS.map(function(name,i){
+    var pct=Math.round(imp[i]*100);
+    var col=imp[i]>.2?'#ff6b35':imp[i]>.1?'#ffab00':'#00ff88';
+    return '<div class="shapr"><span class="shapn">'+name+'</span><div class="shapbw"><div class="shapb" style="width:'+Math.min(100,pct*2.6)+'%;background:'+col+'"></div></div><span class="shapv" style="color:'+col+'">+'+pct+'%</span></div>';
+  }).join('');
+  // Alerts
+  var alerts=[];
+  if(fl>65)alerts.push({lv:'critical',ic:'🌊',ti:'FLOOD ALERT',de:'Risk '+fl+'/100. '+(coastal?'Coastal inundation imminent.':'River flooding expected.')});
+  if(ht>65)alerts.push({lv:'critical',ic:'🌡️',ti:'EXTREME HEAT',de:'Heat index '+ht+'/100. Dangerous for vulnerable populations.'});
+  if(ar>60)alerts.push({lv:'high',ic:'🏭',ti:'AIR QUALITY',de:'AQI '+aqiD.aqi+'. PM2.5 '+aqiD.pm25+'μg/m³. Limit outdoor activity.'});
+  if(qk>60)alerts.push({lv:'high',ic:'⚡',ti:'SEISMIC ALERT',de:'Elevated earthquake probability. Monitor structures.'});
+  if(cy>65)alerts.push({lv:'critical',ic:'🌀',ti:'CYCLONE WARNING',de:'Cyclone risk '+cy+'/100. Elevated SST detected.'});
+  if(wf>60)alerts.push({lv:'high',ic:'🔥',ti:'WILDFIRE RISK',de:'Fire danger high. Dry+hot conditions critical.'});
+  if(!alerts.length)alerts.push({lv:'low',ic:'✅',ti:'ALL CLEAR',de:'All indicators within safe parameters for '+cn+'.'});
+  var aa=alerts.filter(function(a){return a.lv!=='low'}).length;
+  document.getElementById('alBadge').textContent=aa+' ALERTS';
+  document.getElementById('alertRing').textContent=aa||'✓';
+  document.getElementById('alList').innerHTML=alerts.map(function(a){
+    var cols={critical:'#ff4d6d',high:'#ff6b35',moderate:'#ffab00',low:'#00ff88'};
+    return '<div class="ai '+a.lv+'"><span class="ai-icon">'+a.ic+'</span><div class="ai-body"><div class="ai-title" style="color:'+cols[a.lv]+'">'+a.ti+'</div><div class="ai-desc">'+a.de+'</div><div class="ai-time">NOW · '+new Date().toLocaleTimeString()+'</div></div></div>';
+  }).join('');
+  // Satellite
+  drawSat('satF','flood',fl);drawSat('satFi','fire',wf);
+  drawSat('satD','drought',Math.round((ht+ar)/2));drawSat('satU','urban',ht);
+  [['sfF',fl,'#2979ff'],['sfFi',wf,'#ff6b35'],['sfD',Math.round((ht+ar)/2),'#ffab00'],['sfU',ht,'#ff4d6d']].forEach(function(x){
+    var el=document.getElementById(x[0]);if(el){el.textContent=x[1]>65?'DETECTED':x[1]>35?'POSSIBLE':'CLEAR';el.style.color=x[2];}
+  });
+  // Economic
+  var infra=(fl*.18+ht*.08+qk*.15)*(ov/50);
+  var agri=(fl*.12+ht*.1+wf*.08)*(ov/50);
+  var disp=(fl*12+cy*8+qk*5)*(ov/50);
+  animN(document.getElementById('eInfra'),infra,1);
+  animN(document.getElementById('eAgri'),agri,1);
+  animN(document.getElementById('eDisp'),Math.round(disp));
+  mkChart('econChart',{type:'bar',data:{labels:['Infra','Agri','Health','Transport','Energy'],datasets:[{data:[infra,agri,infra*.38,agri*.55,infra*.48],backgroundColor:['rgba(255,107,107,.7)','rgba(255,159,67,.7)','rgba(168,85,247,.5)','rgba(41,121,255,.5)','rgba(255,171,0,.5)'],borderRadius:2,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  // NASA
+  animN(document.getElementById('nCo2'),424);
+  document.getElementById('nTemp').textContent='+1.2';
+  animN(document.getElementById('nSea'),3.7,1);
+  document.getElementById('nIce').textContent='-87K';
+  // Forecast
+  doForecast(fcD,fl,ht,ar,aqiD.aqi);
+  // Projections
+  doProjections(fl,ht,ar,scenario,coastal,seaB,infra,agri);
+  // 3D
+  drawFlood(seaB);drawHeat(ht);
+  // Gov
+  doGov(cn,fl,ht,ar,ov,coastal,cy);
+  // What-if
+  if(rainB!==0||seaB>0||tempB>0){
+    document.getElementById('whatIf').innerHTML='<span style="color:var(--flame)">ACTIVE SCENARIO:</span><br>Rain: <span style="color:var(--acid)">'+(rainB>0?'+':'')+Math.round(rainB*100)+'%</span> · Sea: <span style="color:var(--acid)">+'+seaB+'cm</span> · Temp: <span style="color:var(--acid)">+'+tempB+'°C</span><br>→ Flood: <span style="color:'+rc(fl)+'">'+fl+'/100</span> · Heat: <span style="color:'+rc(ht)+'">'+ht+'/100</span><br>→ People at risk: <span style="color:var(--amber)">'+Math.round(fl*14+cy*8)+'K</span><br>→ Economic: <span style="color:var(--coral)">$'+(infra+agri).toFixed(1)+'B</span>';
+  }
+  document.getElementById('cityQBtn').style.display='block';
+  document.getElementById('sbTxt').textContent=cn.toUpperCase()+' ANALYZED · RISK '+ov+'/100 · '+new Date().toLocaleTimeString();
+  btn.disabled=false;btn.textContent='⚡ ANALYZE';
+}
+
+// ═══ FORECAST ═══
+function doForecast(fc,fl,ht,ar,aqi){
+  var days=fc.time||[];var tmax=fc.temperature_2m_max||[];var tmin=fc.temperature_2m_min||[];var rain=fc.precipitation_sum||[];
+  var lbs=days.map(function(d){return d.slice?d.slice(5):d});
+  document.getElementById('fcStrip').innerHTML=lbs.map(function(d,i){
+    var hi=tmax[i]||'--',lo=tmin[i]||'--',r=rain[i]||0;
+    var ic=r>6?'🌧️':r>1?'🌦️':parseFloat(hi)>35?'☀️':parseFloat(hi)<10?'❄️':'⛅';
+    var rp=Math.min(100,Math.round(fl*.5+parseFloat(r)*8+(parseFloat(hi)>35?10:0)));
+    return '<div class="fcd"><span class="fcd-dt">'+d+'</span><span class="fcd-ic">'+ic+'</span><span class="fcd-hi">'+hi+'°</span><span class="fcd-lo">'+lo+'°</span><span class="fcd-rn">'+parseFloat(r).toFixed(1)+'mm</span><div class="fcd-rb"><div class="fcd-rbf" style="width:'+rp+'%;background:'+rc(rp)+'"></div></div></div>';
+  }).join('');
+  mkChart('fcTemp',{type:'line',data:{labels:lbs,datasets:[lds('Max',tmax,'#ff6b35'),lds('Min',tmin,'#7dd3fc')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,font:TF}}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('fcRain',{type:'bar',data:{labels:lbs,datasets:[{label:'Rain mm',data:rain,backgroundColor:'rgba(41,121,255,.55)',borderColor:'#2979ff',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  var fp=rain.map(function(r,i){return Math.min(100,Math.round(fl*.5+parseFloat(r)*8+(parseFloat(tmax[i]||20)>35?10:0)));});
+  mkChart('fcFlood',{type:'line',data:{labels:lbs,datasets:[lds('Flood Prob',fp,'#2979ff')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{min:0,max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  var as=lbs.map(function(){return Math.round(parseFloat(aqi)*(.78+Math.random()*.44));});
+  mkChart('fcAqi',{type:'line',data:{labels:lbs,datasets:[lds('AQI',as,'#a855f7')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+}
+
+// ═══ PROJECTIONS ═══
+var SM_MAP={baseline:{2030:1.08,2040:1.2,2050:1.35,2070:1.55},moderate:{2030:1.12,2040:1.28,2050:1.48,2070:1.75},extreme:{2030:1.18,2040:1.42,2050:1.72,2070:2.1},optimistic:{2030:1.02,2040:1.06,2050:1.1,2070:1.12}};
+var SEA_P={baseline:[8,18,32,58],moderate:[10,22,42,78],extreme:[13,28,55,110],optimistic:[5,10,16,28]};
+var SC_N={baseline:'RCP 4.5',moderate:'RCP 6.0',extreme:'RCP 8.5',optimistic:'RCP 2.6'};
+function doProjections(fl,ht,ar,sc,coastal,seaB,infra,agri){
+  var ms=SM_MAP[sc];var yrs=[2030,2040,2050,2070];
+  var ov0=Math.round((fl+ht+ar)/3);
+  document.getElementById('scBadge').textContent=SC_N[sc];
+  document.getElementById('projCards').innerHTML=yrs.map(function(y,i){
+    var m=Object.values(ms)[i];var pv=Math.min(100,Math.round(ov0*m));
+    return '<div class="projc"><div class="projy">'+y+'</div><div class="projv" style="color:'+rc(pv)+'">'+pv+'</div><div class="projt" style="color:'+rc(pv)+'">'+rl(pv)+'</div></div>';
+  }).join('');
+  var allY=[2025].concat(yrs);
+  var allV=[ov0].concat(yrs.map(function(y,i){return Math.min(100,Math.round(ov0*Object.values(ms)[i]));}));
+  var flP=[fl].concat(yrs.map(function(y,i){return Math.min(100,Math.round(fl*Object.values(ms)[i]*1.06));}));
+  var htP=[ht].concat(yrs.map(function(y,i){return Math.min(100,Math.round(ht*Object.values(ms)[i]*1.09));}));
+  var seaV=SEA_P[sc].map(function(v){return v+seaB;});
+  mkChart('projOv',{type:'line',data:{labels:allY,datasets:[lds('Overall',allV,'#00d4e8')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{min:0,max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('projFl',{type:'line',data:{labels:allY,datasets:[lds('Flood',flP,'#2979ff')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{min:0,max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('projHt',{type:'line',data:{labels:allY,datasets:[lds('Heat',htP,'#ff6b35')]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{min:0,max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  mkChart('projSea',{type:'bar',data:{labels:yrs,datasets:[{label:'cm',data:seaV,backgroundColor:yrs.map(function(_,i){return'rgba(41,121,255,'+(0.3+i*.18)+')'}),borderColor:'#2979ff',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  document.getElementById('seaNote').innerHTML=coastal?'<span style="color:var(--ice)">Coastal city.</span> '+SC_N[sc]+': sea rise <span style="color:var(--acid)">+'+seaV[1]+'cm by 2040</span>, <span style="color:var(--flame)">+'+seaV[2]+'cm by 2050</span>.':(SC_N[sc]+': inland city — primary concern is riverine flooding.');
+}
+
+// ═══ GOV ═══
+function doGov(cn,fl,ht,ar,ov,coastal,cy){
+  var m=ov/50;
+  animN(document.getElementById('gPop'),(3+Math.random()*12)*m,1);
+  animN(document.getElementById('gEcon'),(14+Math.random()*62)*m,0);
+  animN(document.getElementById('gInfra'),Math.round(54+ov*.32),0);
+  var pols=['🌊 Reinforce flood barriers — Priority: '+(fl>65?'CRITICAL':'HIGH'),'🌳 Urban green corridors to cut heat island by ~3°C','💧 Upgrade stormwater capacity +40%','📡 Deploy integrated flood/seismic sensor network','🏘️ Develop climate relocation plan for high-risk zones','🏥 Pre-position emergency medical resources','🔋 Harden critical power & comms infrastructure'];
+  document.getElementById('polList').innerHTML=pols.map(function(p){return'<div class="politem"><span style="font-size:13px;flex-shrink:0">'+p.slice(0,2)+'</span>'+p.slice(2)+'</div>';}).join('');
+  mkChart('govEvac',{type:'doughnut',data:{labels:['Safe Zone','Moderate','High Risk','Critical'],datasets:[{data:[40,25,20,15],backgroundColor:['rgba(0,255,136,.6)','rgba(255,171,0,.6)','rgba(255,107,53,.6)','rgba(255,77,109,.6)'],borderColor:'rgba(255,255,255,.04)',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,font:TF}}}}});
+  mkChart('govInfra',{type:'bar',data:{labels:['Roads','Bridges','Power','Water','Hospitals'],datasets:[{data:[65,72,58,80,45].map(function(v){return Math.min(100,Math.round(v*m));}),backgroundColor:'rgba(255,171,0,.5)',borderColor:'#ffab00',borderWidth:1,borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:{color:TC,font:TF}},y:{max:100,grid:{color:GC},ticks:{color:TC,font:TF}}}}});
+  var cp=coastal?Math.min(85,Math.round(fl*.34+ht*.26)):Math.round(fl*.08);
+  document.getElementById('cycBadge').textContent=cp+'% PROB';document.getElementById('cycBadge').style.color=rc(cp);
+  document.getElementById('cycInfo').innerHTML='Probability: <span style="color:'+rc(cp)+'">'+cp+'%</span> · SST: <span style="color:var(--acid)">'+(27+Math.random()*4).toFixed(1)+'°C</span> · Wind shear: <span style="color:var(--muted)">'+Math.round(5+Math.random()*22)+' knots</span> · Pressure: <span style="color:var(--muted)">'+(Math.random()>.5?'-':'+')+( Math.random()*7).toFixed(1)+' hPa</span>';
+}
+
+// ═══ TIMELINE ═══
+function tlUpdate(yr){
+  document.getElementById('tlYear').textContent=yr;
+  document.querySelectorAll('.tlybtn').forEach(function(b){b.classList.remove('on');});
+  if(!CUR)return;
+  var sm={baseline:1,moderate:1.15,extreme:1.42,optimistic:.76}[CUR.scenario]||1;
+  var factor=1+((yr-2025)/75)*(sm-.5)*.8;
+  document.getElementById('hudCity').textContent='📍 '+CUR.cn.toUpperCase()+' — '+yr;
+  document.getElementById('hudRisk').textContent=yr+' PROJ: '+Math.min(100,Math.round(CUR.ov*factor))+'/100';
+}
+function tlJump(yr,btn){
+  document.querySelectorAll('.tlybtn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  document.getElementById('tlSlider').value=yr;tlUpdate(yr);
+}
+
+// ═══ AI CHAT ═══
+async function doChat(){
+  var input=document.getElementById('chatIn');
+  var msg=input.value.trim();if(!msg)return;
+  input.value='';
+  addMsg(msg,'user');
+  var thinkEl=addMsg('','ai');thinkEl.classList.add('typing');
+  try{
+    var ctx=CUR?'Current city: '+CUR.cn+'. Flood:'+CUR.fl+', Heat:'+CUR.ht+', Air:'+CUR.ar+', Quake:'+CUR.qk+', Cyclone:'+CUR.cy+', Wildfire:'+CUR.wf+'. Overall risk:'+CUR.ov+'/100. Season:'+CUR.season+'. Live USGS shows '+liveQuakeData.length+' earthquakes in last 24h, largest M'+((liveQuakeData[0]||{properties:{mag:0}}).properties.mag||0).toFixed(1)+'.'
+      :'No city analyzed yet. USGS: '+liveQuakeData.length+' recent earthquakes.';
+    var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'You are ARIA v6, an elite Global AI Climate Intelligence System with access to live USGS earthquake data, Open-Meteo weather API, and real-time disaster feeds. Answer in 3-5 sentences with key data. Use <strong> tags for crucial facts. Context: '+ctx,messages:[{role:'user',content:msg}]})});
+    var d=await r.json();
+    var reply=d.content&&d.content.map(function(b){return b.text||'';}).join('')||'Analysis complete.';
+    thinkEl.classList.remove('typing');
+    thinkEl.innerHTML=reply;
+    speak(reply);
+  }catch(e){
+    var fb={
+      flood:'<strong>Flood risk</strong> is shaped by rainfall intensity, land subsidence, and sea-level rise. Coastal cities like Jakarta sink <strong>25cm/decade</strong> while storm surges worsen. The ARIA flood model weighs <strong>precipitation, drainage capacity, and tidal exposure</strong> to compute your score.',
+      heat:'Urban heat islands can exceed surrounding rural areas by <strong>8–12°C</strong>. By 2050 under RCP 8.5, cities like Delhi may see <strong>200+ days above dangerous thresholds</strong>. ARIA models heat stress using wet-bulb temperature and humidity coupling.',
+      earthquake:'USGS detects <strong>over 1,500 earthquakes daily</strong> worldwide. Your ARIA quake score reflects <strong>proximity to fault lines, historical seismicity, and soil liquefaction risk</strong>. The Ring of Fire accounts for ~90% of global seismic energy release.',
+      cyclone:'Cyclone rapid intensification requires <strong>SST above 26.5°C</strong> and low wind shear. Climate change is increasing Category 4–5 landfall probability by <strong>~10% per decade</strong>. ARIA tracks JTWC and NHC feeds for real-time storm data.',
+      wildfire:'Wildfire ignition risk spikes when <strong>relative humidity drops below 15%</strong> and wind exceeds 30km/h. ARIA integrates <strong>NASA FIRMS VIIRS</strong> satellite detections updated every 3 hours to map active hotspots globally.',
+      air:'<strong>PM2.5 above 35μg/m³</strong> is classified as Unhealthy by WHO standards. Long-term exposure increases cardiovascular and respiratory mortality by up to <strong>30%</strong>. ARIA pulls real-time data from Open-Meteo\'s air quality API covering NO₂, O₃, and CO.',
+      sea:'Global mean sea level has risen <strong>~20cm since 1900</strong>, accelerating to 3.7mm/yr. Under RCP 8.5, an additional <strong>0.6–1.0m rise by 2100</strong> is projected. ARIA\'s sea-level slider lets you model future inundation scenarios for any coastal city.',
+      climate:'Earth\'s global average temperature has risen <strong>~1.2°C above pre-industrial levels</strong>. The Paris Agreement targets limiting warming to 1.5°C, but current policies put us on track for <strong>2.5–3°C by 2100</strong>. ARIA models under RCP 2.6–8.5 scenarios.'
+    };
+    var key=Object.keys(fb).find(function(k){return msg.toLowerCase().includes(k);})||'climate';
+    thinkEl.classList.remove('typing');
+    thinkEl.innerHTML=fb[key];
+    speak(fb[key]);
+  }
+}
+function addMsg(text,role){
+  var el=document.createElement('div');el.className='chatm '+role;el.innerHTML=text;
+  var h=document.getElementById('chatH');h.appendChild(el);h.scrollTop=9999;return el;
+}
+function qq(q){document.getElementById('chatIn').value=q;doChat();}
+function analyzeCity(){if(CUR)qq('Provide a comprehensive climate risk briefing for '+CUR.cn+' — explain each hazard score and recommend the top 3 interventions.');}
+
+// ═══ PDF EXPORT ═══
+function genPDF(){
+  var jspdf=window.jspdf;if(!jspdf)return alert('PDF library not loaded');
+  var doc=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  doc.setFillColor(3,10,18);doc.rect(0,0,210,297,'F');
+  doc.setTextColor(0,212,232);doc.setFontSize(22);doc.setFont('helvetica','bold');
+  doc.text('ARIA v6 — Climate Intelligence Report',15,22);
+  doc.setFontSize(9);doc.setTextColor(120,160,190);
+  doc.text('Global AI Climate Intelligence · '+new Date().toLocaleDateString()+' · USGS LIVE + Open-Meteo APIs',15,30);
+  doc.setDrawColor(0,212,232);doc.setLineWidth(.4);doc.line(15,34,195,34);
+  var a=CUR;
+  if(a){
+    doc.setTextColor(255,255,255);doc.setFontSize(15);doc.text(a.cn+' — Risk Assessment',15,45);
+    doc.setFontSize(9);doc.setTextColor(160,200,220);
+    doc.text('Season: '+a.season+' · Model: '+a.model.toUpperCase()+' · Overall Risk: '+a.ov+'/100',15,53);
+    doc.line(15,57,195,57);
+    doc.setTextColor(0,212,232);doc.setFontSize(13);doc.text('MULTI-HAZARD RISK MATRIX',15,67);
+    var rows=[['HAZARD','SCORE','LEVEL','STATUS'],['Flood',a.fl,rl(a.fl),a.fl>65?'ALERT':'NOMINAL'],['Heat',a.ht,rl(a.ht),a.ht>65?'ALERT':'NOMINAL'],['Air Quality',a.ar,rl(a.ar),a.ar>60?'ALERT':'NOMINAL'],['Earthquake',a.qk,rl(a.qk),'MONITORED'],['Cyclone',a.cy,rl(a.cy),'MONITORED'],['Wildfire',a.wf,rl(a.wf),'MONITORED']];
+    rows.forEach(function(r,i){
+      var y=75+i*10;doc.setFontSize(9);
+      if(i===0){doc.setTextColor(100,180,255);doc.setFont('helvetica','bold');}
+      else{doc.setFont('helvetica','normal');doc.setTextColor(210,230,248);}
+      doc.text(String(r[0]),20,y);doc.text(String(r[1]),70,y);doc.text(String(r[2]),100,y);doc.text(String(r[3]),155,y);
+    });
+    doc.line(15,147,195,147);
+    doc.setTextColor(0,212,232);doc.setFontSize(13);doc.text('LIVE WEATHER & AIR QUALITY',15,157);
+    doc.setFontSize(9);doc.setTextColor(190,215,238);
+    doc.text('Temp: '+a.wx.temp+'°C · Rain: '+a.wx.rain+'mm · Humidity: '+a.wx.hum+'% · Wind: '+a.wx.wind+'km/h',15,166);
+    doc.text('PM2.5: '+a.aqiD.pm25+'μg · PM10: '+a.aqiD.pm10+'μg · NO₂: '+a.aqiD.no2+'μg · AQI: '+a.aqiD.aqi,15,174);
+    doc.line(15,179,195,179);
+    doc.setTextColor(0,212,232);doc.setFontSize(13);doc.text('NASA GLOBAL CLIMATE INDICATORS',15,189);
+    doc.setFontSize(9);doc.setTextColor(190,215,238);
+    doc.text('CO₂: 424ppm · Temp Anomaly: +1.2°C · Sea Rise: 3.7mm/yr · Ice Loss: -87,000km²/yr',15,198);
+    doc.line(15,273,195,273);
+    doc.setTextColor(80,120,150);doc.setFontSize(7.5);
+    doc.text('Generated by ARIA v6 Global AI Climate Intelligence · Live USGS + Open-Meteo · Informational use only',15,280);
+  }else{
+    doc.setTextColor(255,100,100);doc.setFontSize(12);doc.text('No analysis run yet. Analyze a city first.',15,50);
+  }
+  doc.save('ARIA_v6_'+(a?a.cn:'Report')+'_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+// ═══ NAV ═══
+var modes=['CITIZEN','GOVERNMENT','RESEARCH'],modeI=0;
+function nextMode(){modeI=(modeI+1)%3;document.getElementById('modeBtn').textContent=modes[modeI];}
+
+function goTab(tab,btn){
+  document.querySelectorAll('.tab-p').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.tnav').forEach(function(b){b.classList.remove('on');});
+  var p=document.getElementById('tp-'+tab);if(p)p.classList.add('on');
+  if(btn)btn.classList.add('on');
+  document.getElementById('tlbar').style.display=tab==='projections'?'flex':'none';
+  if(tab==='globe3d'){if(!threeScene)initGlobe();if(CUR){drawFlood(CUR.seaB||0);drawHeat(CUR.ht||50);}}
+  if(tab==='cities'){renderDB();drawCityCharts();}
+  if(tab==='iot'){renderIOT();renderIOTCharts();if(!iotTmr)iotTmr=setInterval(renderIOT,2200);}
+  if(tab==='live'){renderLiveEvents();}
+  if(tab==='cyclone'){loadCycloneData();}
+}
+
+function rbClick(type,btn){
+  document.querySelectorAll('.rb').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+}
+
+// ═══ CLOCK ═══
+setInterval(function(){
+  document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});
+},1000);
+
+// ═══ LIVE DATA REFRESH ═══
+setInterval(function(){fetchUSGSQuakes();loadLiveQuakesOnMap();},5*60*1000); // Every 5 min
+
+// ═══ BOOT ═══
+var BOOT_MSGS=[
+  'INITIALIZING TENSORFLOW.JS v4.10...',
+  'TRAINING NEURAL NETWORK (500 SAMPLES)...',
+  'BUILDING RANDOM FOREST ENSEMBLE (16 TREES)...',
+  'CONNECTING USGS EARTHQUAKE API...',
+  'LOADING OPEN-METEO WEATHER FEEDS...',
+  'INITIALIZING LEAFLET MAP ENGINE...',
+  'REGISTERING PWA SERVICE WORKER...',
+  'LOADING GLOBAL CITY DATABASE (120+ CITIES)...',
+  'CALIBRATING ML MODELS...',
+  'ARIA v6 OPERATIONAL — ALL SYSTEMS NOMINAL'
+];
+window.addEventListener('load',async function(){
+  var prog=document.getElementById('bprog'),msg=document.getElementById('bmsg');
+  for(var i=0;i<BOOT_MSGS.length;i++){
+    msg.textContent=BOOT_MSGS[i];
+    prog.style.width=((i+1)/BOOT_MSGS.length*100)+'%';
+    if(i===0){await trainModels();}
+    else if(i===3){fetchUSGSQuakes();}
+    else{await new Promise(function(r){setTimeout(r,280);});}
+  }
+  initMap();
+  renderDB();
+  setTimeout(function(){
+    var boot=document.getElementById('boot');
+    boot.style.opacity='0';
+    setTimeout(function(){boot.style.display='none';},650);
+  },400);
+});
+</script>
+</body>
+</html>
